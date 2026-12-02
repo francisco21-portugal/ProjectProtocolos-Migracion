@@ -140,6 +140,50 @@ namespace ProjectInsumosCC___Migracion.Controllers
             return File(producto.PDF, "application/pdf");
         }
 
+        // =====================================================================
+        // ENDPOINT DE PRUEBA PARA EL REGISTRO DE PROTOCOLOS (AJAX)
+        // ---------------------------------------------------------------------
+        // Este endpoint NO persiste en base de datos: solo recibe los datos del
+        // formulario y confirma que el flujo AJAX funciona. Sirve como base para
+        // reemplazarlo luego por el procedimiento almacenado real de registro.
+        // =====================================================================
+        [Authorize]
+        [HttpPost]
+        public IActionResult CC_RegistrarProtocoloPrueba_Controller(
+            string producto,
+            string codigoProducto,
+            string lote,
+            string archivo,
+            string rutaArchivo,
+            int idCategoria)
+        {
+            try
+            {
+                return Ok(new
+                {
+                    exito = true,
+                    mensaje = $"Registro de prueba recibido: {producto} - Lote {lote}.",
+                    data = new
+                    {
+                        producto,
+                        codigoProducto,
+                        lote,
+                        archivo,
+                        rutaArchivo,
+                        idCategoria
+                    }
+                });
+            }
+            catch (Exception)
+            {
+                return StatusCode(StatusCodes.Status500InternalServerError, new
+                {
+                    exito = false,
+                    mensaje = "Ocurrió un error en el registro de prueba."
+                });
+            }
+        }
+
 
     }
 }

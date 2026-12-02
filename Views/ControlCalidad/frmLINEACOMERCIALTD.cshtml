@@ -3,4 +3,1071 @@
     Layout = "~/Views/Shared/_Layout.cshtml";
 }
 
-@await Html.PartialAsync("_PartialMantenimiento")
+
+@section Scripts {
+
+
+    <script>
+         var CodFamilia = 130;
+        // al abrir la pagina
+        $(document).ready(function() {
+            // Se registran los filtros personalizados de DataTables antes de cargar
+            // cualquier tabla. Esto permite filtrar en el cliente sin tocar el AJAX
+            // ni la definición de columnas existente.
+            ufn_RegistrarFiltrosPersonalizados();
+
+            // Se enlazan los eventos de los campos de filtro (tabla principal y modal).
+            ufn_EnlazarEventosFiltros();
+
+            ufn_TablaCargarProductos();
+        });
+
+        // =====================================================================
+        // FILTROS DE LA TABLA PRINCIPAL (LISTA PRODUCTOS) Y DEL MODAL DE PROTOCOLOS
+        // ---------------------------------------------------------------------
+        // Estrategia: se usa $.fn.dataTable.ext.search para agregar un filtro
+        // personalizado por tabla. Cada filtro se ejecuta ANTES de pintar cada fila
+        // y solo actúa sobre su propia tabla (validando el id de la tabla).
+        // De esta forma no se modifica la lógica actual de carga de datos.
+        // =====================================================================
+
+        /**
+         * Registra las funciones de filtrado personalizado una sola vez.
+         * Se limpian primero para evitar duplicados si la vista se vuelve a cargar.
+         */
+        function ufn_RegistrarFiltrosPersonalizados() {
+            $.fn.dataTable.ext.search = $.fn.dataTable.ext.search.filter(function (funcion) {
+                return funcion !== ufn_FiltroTablaProductos
+                    && funcion !== ufn_FiltroTablaProtocolos;
+            });
+
+            $.fn.dataTable.ext.search.push(ufn_FiltroTablaProductos);
+            $.fn.dataTable.ext.search.push(ufn_FiltroTablaProtocolos);
+        }
+
+        /**
+         * Enlaza los campos de filtro con el redibujado de su tabla.
+         * Los textos filtran en vivo (input) y las fechas al cambiar (change).
+         */
+        function ufn_EnlazarEventosFiltros() {
+            // --- Tabla principal: LISTA PRODUCTOS ---
+            $('#filtroCodigo, #filtroProducto').on('input', function () {
+                ufn_RedibujarTabla('tblMovimientos');
+            });
+
+            $('#filtroFechaDesde, #filtroFechaHasta').on('change', function () {
+                ufn_RedibujarTabla('tblMovimientos');
+            });
+
+            $('#btnLimpiarFiltros').on('click', function () {
+                ufn_LimpiarFiltrosProductos();
+            });
+
+            // --- Modal: LISTA DE PROTOCOLOS ---
+            $('#filtroProtCodigo, #filtroProtProducto').on('input', function () {
+                ufn_RedibujarTabla('tblMovimientosProtocolos');
+            });
+
+            $('#filtroProtFechaDesde, #filtroProtFechaHasta').on('change', function () {
+                ufn_RedibujarTabla('tblMovimientosProtocolos');
+            });
+
+            $('#btnLimpiarFiltrosProtocolos').on('click', function () {
+                ufn_LimpiarFiltrosProtocolos();
+            });
+        }
+
+        /**
+         * Redibuja una tabla solo si ya fue inicializada como DataTable.
+         * draw() vuelve a la primera página, que es lo esperado al aplicar un filtro.
+         */
+        function ufn_RedibujarTabla(idTabla) {
+            var selector = '#' + idTabla;
+            if ($.fn.DataTable.isDataTable(selector)) {
+                $(selector).DataTable().draw();
+            }
+        }
+
+        /**
+         * Filtro personalizado de la tabla principal (LISTA PRODUCTOS).
+         * - filtroCodigo       -> columna "CODIGO PRODUCTO" (codigoProducto)
+         * - filtroProducto     -> columna "PRODUCTO" (productoNombre)
+         * - filtroFechaDesde   -> columna "FECHA REGISTRO" (fechaIngreso), límite inferior
+         * - filtroFechaHasta   -> columna "FECHA REGISTRO" (fechaIngreso), límite superior
+         */
+        function ufn_FiltroTablaProductos(settings, searchData, index, rowData) {
+            // Solo aplica a la tabla principal.
+            if (!settings || !settings.nTable || settings.nTable.id !== 'tblMovimientos') {
+                return true;
+            }
+            if (!rowData) { return true; }
+
+            // Filtro por código de producto (coincidencia parcial, sin distinguir mayúsculas).
+            var codigo = ($('#filtroCodigo').val() || '').trim().toLowerCase();
+            if (codigo) {
+                var codigoFila = String(rowData.codigoProducto || '').toLowerCase();
+                if (codigoFila.indexOf(codigo) === -1) { return false; }
+            }
+
+            // Filtro por descripción del producto (coincidencia parcial).
+            var producto = ($('#filtroProducto').val() || '').trim().toLowerCase();
+            if (producto) {
+                var productoFila = String(rowData.productoNombre || '').toLowerCase();
+                if (productoFila.indexOf(producto) === -1) { return false; }
+            }
+
+            // Filtro por rango de fechas de registro.
+            return ufn_CumpleRangoFecha(rowData.fechaIngreso, '#filtroFechaDesde', '#filtroFechaHasta');
+        }
+
+        /**
+         * Filtro personalizado del modal (LISTA DE PROTOCOLOS).
+         * - filtroProtCodigo     -> columna "Código" (codigo)
+         * - filtroProtProducto   -> columna "Archivo" (archivo). El servicio del modal
+         *                           no devuelve el nombre del producto; el documento se
+         *                           identifica por el nombre del archivo. Si el servicio
+         *                           llegara a devolver productoNombre, también se busca.
+         * - filtroProtFechaDesde -> columna "Fecha de ingreso" (fechaIngreso), límite inferior
+         * - filtroProtFechaHasta -> columna "Fecha de ingreso" (fechaIngreso), límite superior
+         */
+        function ufn_FiltroTablaProtocolos(settings, searchData, index, rowData) {
+            // Solo aplica a la tabla del modal.
+            if (!settings || !settings.nTable || settings.nTable.id !== 'tblMovimientosProtocolos') {
+                return true;
+            }
+            if (!rowData) { return true; }
+
+            // Filtro por código del protocolo (coincidencia parcial).
+            var codigo = ($('#filtroProtCodigo').val() || '').trim().toLowerCase();
+            if (codigo) {
+                var codigoFila = String(rowData.codigo || '').toLowerCase();
+                if (codigoFila.indexOf(codigo) === -1) { return false; }
+            }
+
+            // Filtro por "Producto" (ver comentario de la función).
+            var producto = ($('#filtroProtProducto').val() || '').trim().toLowerCase();
+            if (producto) {
+                var textoFila = [rowData.productoNombre, rowData.archivo]
+                    .filter(Boolean)
+                    .join(' ')
+                    .toLowerCase();
+                if (textoFila.indexOf(producto) === -1) { return false; }
+            }
+
+            // Filtro por rango de fechas de ingreso.
+            return ufn_CumpleRangoFecha(rowData.fechaIngreso, '#filtroProtFechaDesde', '#filtroProtFechaHasta');
+        }
+
+        /**
+         * Valida si una fecha cae dentro del rango indicado por los dos campos.
+         * Cada límite es opcional: si el campo está vacío, ese lado no filtra.
+         */
+        function ufn_CumpleRangoFecha(valorFecha, idDesde, idHasta) {
+            var desde = $(idDesde).val();
+            var hasta = $(idHasta).val();
+
+            // Sin rango configurado, todas las filas pasan.
+            if (!desde && !hasta) { return true; }
+
+            var fecha = ufn_ConvertirFecha(valorFecha);
+            // Una fila sin fecha válida no puede cumplir un rango.
+            if (!fecha) { return false; }
+
+            var fechaDesde = desde ? ufn_ConvertirFecha(desde) : null;
+            var fechaHasta = hasta ? ufn_ConvertirFecha(hasta) : null;
+
+            if (fechaDesde && fecha < fechaDesde) { return false; }
+            if (fechaHasta && fecha > fechaHasta) { return false; }
+
+            return true;
+        }
+
+        /**
+         * Convierte un valor de fecha a un Date a medianoche LOCAL.
+         * Se toma solo la parte yyyy-MM-dd para evitar desfases de zona horaria
+         * cuando el servicio devuelve la fecha en formato ISO (con o sin hora).
+         */
+        function ufn_ConvertirFecha(valor) {
+            if (!valor) { return null; }
+
+            var coincidencia = String(valor).trim().match(/^(\d{4})-(\d{2})-(\d{2})/);
+            if (!coincidencia) { return null; }
+
+            return new Date(
+                Number(coincidencia[1]),
+                Number(coincidencia[2]) - 1,
+                Number(coincidencia[3])
+            );
+        }
+
+        /** Limpia los filtros de la tabla principal y redibuja la tabla. */
+        function ufn_LimpiarFiltrosProductos() {
+            $('#filtroCodigo').val('');
+            $('#filtroProducto').val('');
+            $('#filtroFechaDesde').val('');
+            $('#filtroFechaHasta').val('');
+            ufn_RedibujarTabla('tblMovimientos');
+        }
+
+        /** Limpia los filtros del modal de protocolos y redibuja la tabla. */
+        function ufn_LimpiarFiltrosProtocolos() {
+            $('#filtroProtCodigo').val('');
+            $('#filtroProtProducto').val('');
+            $('#filtroProtFechaDesde').val('');
+            $('#filtroProtFechaHasta').val('');
+            ufn_RedibujarTabla('tblMovimientosProtocolos');
+        }
+
+            // Limpiar validación al cerrar modales
+        $('.modal').on('hidden.bs.modal', function() {
+            // Remover clases de validación
+            $(this).find('.form-control, .form-select').removeClass('is-invalid');
+            // Resetear formularios
+            $(this).find('form')[0]?.reset();
+        });
+
+                    // remueve el invalido si encuentra un valor en el campo
+        $('#ModalCrearProtocolos').on('input change', '.form-control, .form-select', function() {
+                if ($(this).val()) {
+                    $(this).removeClass('is-invalid');
+                }
+        });
+
+        // CADA VEZ QUE SE ABRE EL MODAL
+        $("#ModalCrearProtocolos").on("show.bs.modal", function() {
+            cbo_ListarProductos(null);
+        });
+        function ufn_TablaCargarProductos() {
+
+            const startTime = Date.now();
+            let dataLoaded = false;
+            mostrarOverlay();
+
+
+            if ($.fn.DataTable.isDataTable("#tblMovimientos")) {
+                $("#tblMovimientos").DataTable().clear().destroy();
+            }
+
+            $("#tblMovimientos").DataTable({
+                ajax: {
+                    url: '@Url.Action("CC_ListarProductosPorCategoria_Controller", "ControlCalidad")',
+                    type: "GET",
+                    data: {
+                        idCategoria: CodFamilia
+                    },
+                    dataType: "json",
+                    dataSrc: function (response) {
+                        if (!response || !Array.isArray(response.data)) { return []; }
+                        return response.data;
+                    },
+                    error: function (xhr, status, error) {
+                        console.error("Error real al cargar los movimientos:", status, error,xhr.responseText);
+                        ocultarOverlay();
+                        Swal.fire({
+                            title: "Error",
+                            text: "No se pudieron cargar los movimientos.",
+                            icon: "error",
+                            confirmButtonText: "Aceptar"
+                        });
+                    }
+                },
+                columns: [
+                    {   data: "productoNombre",defaultContent: "" },
+                    {   data: "codigoProducto", defaultContent: "" },
+                    {   data: "iDusuario", defaultContent: "" },
+                    {   data: "fechaIngreso", defaultContent: "--",
+                        render: function (data) {
+                            if (!data) { return "--"; }
+                            return String(data).replace("T", " ");
+                        }
+                    },
+                    {  "render": function (data, type, row) {
+                        return `<div class="dropdown actions-dropdown">
+
+                                <button class="btn btn-sm"
+                                        type="button"
+                                        id="dropdownMenuButton1"
+                                        data-bs-toggle="dropdown"
+                                        aria-expanded="false"
+                                        style="cursor:pointer;">
+                                    <i class="bi bi-three-dots-vertical" style="font-size:1.2rem;"></i>
+                                </button>
+                                <ul class="dropdown-menu shadow" aria-labelledby="dropdownMenuButton1">
+                                    <li>
+                                        <a class="dropdown-item fs-6 py-2"
+                                            style="cursor:pointer;"
+                                            onclick="ufn_CargaProtocolos(${row.codigoProducto})"
+                                            data-bs-toggle="modal"
+                                            data-bs-target="#ModalListaProtocolos">
+                                            <i class="bi bi-view-stacked me-2" style="font-size:1.1rem;"></i>
+                                            Ver protocolos
+                                        </a>
+                                    </li>
+                                </ul>
+                        </div>`;
+                        }
+                    }
+                ],
+                language: {
+                    url: "https://cdn.datatables.net/plug-ins/2.1.5/i18n/es-MX.json",
+                    lengthMenu: "Mostrar _MENU_ registros por página",
+                    emptyTable: "No hay movimientos registrados para la fecha seleccionada.",
+                    zeroRecords: "No se encontraron registros."
+                },
+                lengthMenu: [ [10, 25, 50, 100], ["10", "25", "50", "100"] ],
+                processing: true,
+                scrollY: "55vh",
+                scrollCollapse: true,
+                scrollX: true,
+                columnDefs: [ { targets: [2], visible: false } ],
+                initComplete: function () {
+                    dataLoaded = true;
+                    // Recuperar los filtros generales después de recargar por fecha.
+                   // aplicarFiltros();
+                    checkAndHideOverlay(startTime);
+                },
+                drawCallback: function () {
+                    if (!dataLoaded && this.api().ajax.json()) {
+                        dataLoaded = true;
+                        checkAndHideOverlay(startTime);
+                    }
+                }
+            });
+        };
+
+
+        function ufn_CargaProtocolos(Valor) {
+
+            const startTime = Date.now();
+            let dataLoaded = false;
+            mostrarOverlay();
+
+
+            if ($.fn.DataTable.isDataTable("#tblMovimientosProtocolos")) {
+                $("#tblMovimientosProtocolos").DataTable().clear().destroy();
+            }
+
+            $("#tblMovimientosProtocolos").DataTable({
+
+                ajax: {
+                    url: '@Url.Action("CC_BuscarProtocolosPorProducto_Controller", "ControlCalidad")',
+                    type: "GET",
+                    data: {
+                        Codigo: Valor
+                    },
+                    dataType: "json",
+                    dataSrc: function (response) {
+                        if (!response || !Array.isArray(response.data)) { return []; }
+                        return response.data;
+                    },
+                    error: function (xhr, status, error) {
+                        console.error("Error real al cargar los movimientos:", status, error,xhr.responseText);
+                        ocultarOverlay();
+                        Swal.fire({
+                            title: "Error",
+                            text: "No se pudieron cargar los movimientos.",
+                            icon: "error",
+                            confirmButtonText: "Aceptar"
+                        });
+                    }
+                },
+                columns: [
+                    {   data: "iDproducto", defaultContent: "" },
+                    {   data: "archivo",defaultContent: "" },
+                    {   data: "codigo", defaultContent: "" },
+                    {   data: "lote", defaultContent: "" },
+                    {   data: "fechaIngreso", defaultContent: "--",
+                        render: function (data) {
+                            if (!data) { return "--"; }
+                            return String(data).replace("T", " ");
+                        }
+                    },
+                    {   data: "iDproducto",
+                        render: function (data) {
+                            return `
+                                <button class="btn btn-sm btn-primary"
+                                    onclick="ufnVerPDF(${data})">
+                                    <i class="fas fa-file-pdf"></i> Ver PDF
+                                </button>
+                            `;
+                        }
+                    }
+
+                ],
+                language: {
+                    url: "https://cdn.datatables.net/plug-ins/2.1.5/i18n/es-MX.json",
+                    lengthMenu: "Mostrar _MENU_ registros por página",
+                    emptyTable: "No hay movimientos registrados para la fecha seleccionada.",
+                    zeroRecords: "No se encontraron registros."
+                },
+                lengthMenu: [ [10, 25, 50, 100], ["10", "25", "50", "100"] ],
+                processing: true,
+                scrollY: "55vh",
+                scrollCollapse: true,
+                scrollX: true,
+                columnDefs: [ { targets: [0], visible: false } ],
+                initComplete: function () {
+                    dataLoaded = true;
+                    // Recuperar los filtros generales después de recargar por fecha.
+                   // aplicarFiltros();
+                    checkAndHideOverlay(startTime);
+                },
+                drawCallback: function () {
+                    if (!dataLoaded && this.api().ajax.json()) {
+                        dataLoaded = true;
+                        checkAndHideOverlay(startTime);
+                    }
+                }
+            });
+        };
+
+        function cbo_ListarProductos(idSeleccionado = null) {
+            $.ajax({
+                url: '@Url.Action("CC_ListarProductosPorCategoria_Controller", "ControlCalidad")',
+                type: "GET",
+                data: {
+                    idCategoria: CodFamilia
+                },
+                dataType: "json",
+                success: function (response) {
+                    const select = $("#cboNombreProducto");
+
+                    // Destruir TomSelect antes de modificar el select original.
+                    if (select[0].tomselect) {
+                        select[0].tomselect.destroy();
+                    }
+
+                    select.empty().append('<option value="">Seleccionar</option>');
+
+                    $.each(response.data || [], function (i, elemento) {
+                        select.append(
+                            $("<option>")
+                                .val(elemento.codigoProducto)
+                                .attr("data-codigoproducto", elemento.codigoProducto)
+                                .text(elemento.productoNombre)
+                        );
+                    });
+
+                    const ts = new TomSelect("#cboNombreProducto", {
+                        placeholder: "Buscar Producto...",
+                        maxOptions: null,
+                        searchField: ["text","codigoproducto"],
+                        create: false
+                    });
+
+                    ts.on("change", function () {
+                        ts.wrapper.classList.remove("is-invalid");
+                    });
+
+                    if (idSeleccionado != null) {
+                        ts.setValue(idSeleccionado);
+                        select.trigger("change");
+                    }
+                },
+                error: function (xhr, status, error) {
+                    console.error("Error cargando combo:", status, error, xhr.responseText);
+                }
+            });
+        }
+
+
+        $("#cboNombreProducto").on("change", function () {
+            var opcion = $("#cboNombreProducto option:selected");
+            if ($(this).val() !== "") {
+                var xcodigoProducto = opcion.data("codigoproducto");
+                $("#txtCodigoProducto").val(xcodigoProducto);
+            } else {
+                $("#txtCodigoProducto").val("");
+            }
+        });
+
+        function ufnVerPDF(IDproducto) {
+            //alert(IDproducto);
+            window.open(
+                `/ControlCalidad/VerPDF_Controller?IDproducto=${IDproducto}`,
+                '_blank'
+            );
+        }
+
+
+
+
+        // >>> BLOQUE PROTOCOLO (validador + lote prueba + ruta + AJAX) >>>
+        // =====================================================================
+        // CARGA DEL PDF: LOTE DE PRUEBA Y RUTA DEL ARCHIVO
+        // ---------------------------------------------------------------------
+        // Al seleccionar un archivo:
+        //   1) Se toman los primeros 5 caracteres del nombre (sin extensión) como
+        //      LOTE de prueba (ejemplo: "Protocolo.pdf" -> "Proto").
+        //   2) Se guarda en "RUTA DEL ARCHIVO" el valor completo que expone el input.
+        //      NOTA: por seguridad el navegador NO entrega la ruta real del disco;
+        //      entrega algo como "C:\fakepath\archivo.pdf". Ese valor completo es
+        //      el que se conserva en el campo.
+        // =====================================================================
+        $('#txtArchivo').on('change', function () {
+            var archivo = this.files && this.files.length ? this.files[0] : null;
+
+            if (!archivo) {
+                $('#txtLote').val('');
+                $('#txtRutaArchivo').val('');
+                return;
+            }
+
+            // Nombre sin extensión para generar el lote de prueba.
+            var nombreSinExtension = archivo.name.replace(/\.[^/.]+$/, '');
+            var lotePrueba = nombreSinExtension.substring(0, 5);
+
+            $('#txtLote').val(lotePrueba);
+
+            // Ruta completa que expone el navegador para el archivo seleccionado.
+            $('#txtRutaArchivo').val(this.value || archivo.name);
+
+            // Al cargar datos se quitan las marcas de validación de estos campos.
+            ufn_LimpiarMarcaCampo('#txtArchivo');
+            ufn_LimpiarMarcaCampo('#txtRutaArchivo');
+            ufn_LimpiarMarcaCampo('#txtLote');
+        });
+
+        // =====================================================================
+        // VALIDADOR DEL FORMULARIO "CARGAR PROTOCOLO"
+        // =====================================================================
+        // Campos obligatorios y mensaje que se muestra si están vacíos.
+        var ufn_CamposProtocolo = [
+            { selector: '#cboNombreProducto', mensaje: 'Seleccione un producto.' },
+            { selector: '#txtCodigoProducto', mensaje: 'Falta el código de producto.' },
+            { selector: '#txtLote', mensaje: 'Falta ingresar el lote.' },
+            { selector: '#txtArchivo', mensaje: 'Falta seleccionar el archivo PDF.' },
+            { selector: '#txtRutaArchivo', mensaje: 'Falta la ruta del archivo.' }
+        ];
+
+        // Devuelve el contenedor (columna) donde se coloca el mensaje del campo.
+        function ufn_ContenedorCampo(selector) {
+            var $campo = $(selector);
+            var $contenedor = $campo.closest('.mb-3, .mb-6, .col-md-12, .col-md-6');
+            return $contenedor.length ? $contenedor : $campo.parent();
+        }
+
+        // Devuelve el <label> asociado al campo (por el atributo for).
+        function ufn_LabelCampo(selector) {
+            var id = selector.replace('#', '');
+            return $('label[for="' + id + '"]');
+        }
+
+        // Marca un campo como inválido: borde rojo, ícono en la etiqueta y mensaje.
+        function ufn_MarcarCampoInvalido(selector, mensaje) {
+            var $campo = $(selector);
+            $campo.addClass('is-invalid');
+
+            // TomSelect oculta el <select> original; el borde rojo se ve en su wrapper.
+            if ($campo[0] && $campo[0].tomselect && $campo[0].tomselect.wrapper) {
+                $campo[0].tomselect.wrapper.classList.add('is-invalid');
+            }
+
+            // Ícono de advertencia junto a la etiqueta del campo faltante.
+            var $label = ufn_LabelCampo(selector);
+            if (!$label.find('.icono-campo-faltante').length) {
+                $label.append(
+                    ' <i class="bi bi-exclamation-circle-fill text-danger icono-campo-faltante" ' +
+                    'title="Campo obligatorio sin completar"></i>'
+                );
+            }
+
+            // Mensaje debajo del campo.
+            var $contenedor = ufn_ContenedorCampo(selector);
+            $contenedor.find('.mensaje-campo-obligatorio').remove();
+            $contenedor.append(
+                '<div class="mensaje-campo-obligatorio text-danger small mt-1">' +
+                '<i class="bi bi-exclamation-circle-fill me-1"></i>' + mensaje +
+                '</div>'
+            );
+        }
+
+        // Quita la marca de inválido, el ícono de la etiqueta y el mensaje.
+        function ufn_LimpiarMarcaCampo(selector) {
+            var $campo = $(selector);
+            $campo.removeClass('is-invalid');
+
+            if ($campo[0] && $campo[0].tomselect && $campo[0].tomselect.wrapper) {
+                $campo[0].tomselect.wrapper.classList.remove('is-invalid');
+            }
+
+            ufn_LabelCampo(selector).find('.icono-campo-faltante').remove();
+            ufn_ContenedorCampo(selector).find('.mensaje-campo-obligatorio').remove();
+        }
+
+        // Recorre los campos y devuelve true solo si todos tienen valor.
+        function ufn_ValidarFormularioProtocolo() {
+            var valido = true;
+
+            ufn_CamposProtocolo.forEach(function (campo) {
+                var valor = ($(campo.selector).val() || '').toString().trim();
+
+                if (!valor) {
+                    ufn_MarcarCampoInvalido(campo.selector, campo.mensaje);
+                    valido = false;
+                } else {
+                    ufn_LimpiarMarcaCampo(campo.selector);
+                }
+            });
+
+            return valido;
+        }
+
+        // Al escribir/seleccionar un valor se limpia la marca del campo.
+        $('#frmProtocolo').on('input change', '.form-control, .form-select', function () {
+            if (this.id) { ufn_LimpiarMarcaCampo('#' + this.id); }
+        });
+
+        // TomSelect dispara el change sobre el <select> original.
+        $('#cboNombreProducto').on('change', function () {
+            ufn_LimpiarMarcaCampo('#cboNombreProducto');
+
+            // El código de producto se llena automáticamente al elegir el producto;
+            // si ya tiene valor, se quita su marca de campo faltante.
+            if (($('#txtCodigoProducto').val() || '').toString().trim()) {
+                ufn_LimpiarMarcaCampo('#txtCodigoProducto');
+            }
+        });
+
+        // Al cerrar el modal se limpian los mensajes e íconos de validación.
+        $('#ModalCrearProtocolos').on('hidden.bs.modal', function () {
+            ufn_CamposProtocolo.forEach(function (campo) {
+                ufn_LimpiarMarcaCampo(campo.selector);
+            });
+        });
+
+        // Botón "Ingresa Protocolo": valida y, si todo está completo, muestra el resumen.
+        $('#savePrimaryBtn').on('click', function () {
+            if (!ufn_ValidarFormularioProtocolo()) {
+                // Lleva el foco al primer campo que falta completar.
+                var $primerError = $('#frmProtocolo .is-invalid').first();
+                if ($primerError.length) { $primerError.trigger('focus'); }
+                return;
+            }
+
+            // Datos que se muestran en el resumen y luego se envían al AJAX de prueba.
+            var archivoInput = $('#txtArchivo')[0];
+            var datos = {
+                producto: $('#cboNombreProducto option:selected').text().trim(),
+                codigoProducto: ($('#txtCodigoProducto').val() || '').trim(),
+                lote: ($('#txtLote').val() || '').trim(),
+                archivo: archivoInput && archivoInput.files.length ? archivoInput.files[0].name : '',
+                rutaArchivo: ($('#txtRutaArchivo').val() || '').trim(),
+                idCategoria: CodFamilia
+            };
+
+            ufn_MostrarResumenProtocolo(datos);
+        });
+
+        // Muestra el resumen con SweetAlert2 y los botones Aceptar / Regresar.
+        function ufn_MostrarResumenProtocolo(datos) {
+            Swal.fire({
+                title: 'Confirmar protocolo',
+                html:
+                    '<div class="text-start small">' +
+                    '<p class="mb-1"><strong>Producto:</strong> ' + ufn_EscapeHtml(datos.producto) + '</p>' +
+                    '<p class="mb-1"><strong>Código producto:</strong> ' + ufn_EscapeHtml(datos.codigoProducto) + '</p>' +
+                    '<p class="mb-1"><strong>Lote:</strong> ' + ufn_EscapeHtml(datos.lote) + '</p>' +
+                    '<p class="mb-1"><strong>Archivo:</strong> ' + ufn_EscapeHtml(datos.archivo) + '</p>' +
+                    '<p class="mb-0"><strong>Ruta del archivo:</strong> ' + ufn_EscapeHtml(datos.rutaArchivo) + '</p>' +
+                    '</div>',
+                icon: 'question',
+                showCancelButton: true,
+                confirmButtonText: '<i class="bi bi-check-lg me-1"></i>Aceptar',
+                cancelButtonText: '<i class="bi bi-arrow-left me-1"></i>Regresar',
+                confirmButtonColor: '#2c7873',
+                cancelButtonColor: '#6c757d',
+                reverseButtons: true,
+                focusCancel: true
+            }).then(function (resultado) {
+                // "Regresar": solo se cierra el SweetAlert y el modal sigue abierto.
+                // "Aceptar": se envía la información al AJAX de prueba.
+                if (resultado.isConfirmed) {
+                    ufn_RegistrarProtocoloPrueba(datos);
+                }
+            });
+        }
+
+        // Escapa texto para insertarlo de forma segura dentro del HTML del Swal.
+        function ufn_EscapeHtml(valor) {
+            return $('<div>').text(valor == null ? '' : valor).html();
+        }
+
+        // =====================================================================
+        // AJAX DE PRUEBA: envía los datos al controlador.
+        // NOTA: el endpoint es de prueba y NO persiste en base de datos.
+        // =====================================================================
+        function ufn_RegistrarProtocoloPrueba(datos) {
+            Swal.fire({
+                title: 'Registrando...',
+                text: 'Espere un momento por favor.',
+                allowOutsideClick: false,
+                didOpen: function () { Swal.showLoading(); }
+            });
+
+            $.ajax({
+                url: '@Url.Action("CC_RegistrarProtocoloPrueba_Controller", "ControlCalidad")',
+                type: 'POST',
+                dataType: 'json',
+                data: datos,
+                success: function (respuesta) {
+                    if (respuesta && respuesta.exito) {
+                        Swal.fire({
+                            icon: 'success',
+                            title: 'Registro de prueba',
+                            text: respuesta.mensaje || 'Protocolo registrado (prueba).',
+                            confirmButtonText: 'Aceptar'
+                        }).then(function () {
+                            ufn_LimpiarFormularioProtocolo();
+                        });
+                    } else {
+                        Swal.fire({
+                            icon: 'error',
+                            title: 'Error',
+                            text: (respuesta && respuesta.mensaje) || 'No se pudo registrar el protocolo.'
+                        });
+                    }
+                },
+                error: function (xhr, status, error) {
+                    console.error('Error AJAX registro prueba:', status, error, xhr.responseText);
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'Error',
+                        text: 'Ocurrió un error al registrar el protocolo (prueba).'
+                    });
+                }
+            });
+        }
+
+        // Limpia el formulario después de un registro exitoso (el modal sigue abierto).
+        function ufn_LimpiarFormularioProtocolo() {
+            $('#frmProtocolo')[0].reset();
+
+            // TomSelect conserva su valor; se limpia manualmente.
+            if ($('#cboNombreProducto')[0] && $('#cboNombreProducto')[0].tomselect) {
+                $('#cboNombreProducto')[0].tomselect.clear();
+            }
+
+            $('#txtLote').val('');
+            $('#txtRutaArchivo').val('');
+
+            ufn_CamposProtocolo.forEach(function (campo) {
+                ufn_LimpiarMarcaCampo(campo.selector);
+            });
+        }
+
+        // <<< FIN BLOQUE PROTOCOLO <<<
+
+    </script>
+
+}
+
+
+
+
+
+<body>
+    <div class="container-fluid">
+        <!-- Encabezado -->
+        <div class="header py-1">
+            <h1 class="page-title">PRODUCTOS LINEA COMERCIAL TD</h1>
+            <p class="page-subtitle mb-0 small">Mantenimientos linea comercial td.</p>
+        </div>
+        <!-- Botones de acción -->
+        <div class="row mb-2">
+            <div class="col-md-12 mb-6">
+                <button type="button" class="btn btn-primary-type btn-action w-100" data-bs-toggle="modal" data-bs-target="#ModalCrearProtocolos">
+                    <i class="bi bi-plus-circle"></i>
+                    CARGAR PROTOCOLO LINEA COMERCIAL TD
+                </button>
+
+            </div>
+        </div>
+        <!-- Tabla -->
+        <div class="search-filters">
+            <!-- FILTROS DE BÚSQUEDA POR COLUMNA -->
+            <div class="filtros-tabla mb-3">
+                <div class="row g-2">
+                    <div class="col-12 col-md-6 col-lg-3">
+                        <label class="filter-label" for="filtroCodigo">Cod. Producto</label>
+                        <input type="text" class="form-control form-control-sm" id="filtroCodigo" placeholder="Buscar por código" />
+                    </div>
+                    <div class="col-12 col-md-6 col-lg-3">
+                        <label class="filter-label" for="filtroProducto">Producto Desc.</label>
+                        <input type="text" class="form-control form-control-sm" id="filtroProducto" placeholder="Buscar por producto" />
+                    </div>
+                    <div class="col-12 col-md-6 col-lg-3">
+                        <label class="filter-label" for="filtroFechaDesde">Fecha desde</label>
+                        <input type="date" class="form-control form-control-sm" id="filtroFechaDesde" />
+                    </div>
+                    <div class="col-12 col-md-6 col-lg-3">
+                        <label class="filter-label" for="filtroFechaHasta">Fecha hasta</label>
+                        <input type="date" class="form-control form-control-sm" id="filtroFechaHasta" />
+                    </div>
+                </div>
+            </div>
+            <!-- Tabla de estándares -->
+            <div class="data-table-container">
+                <div class="table-header">
+                    <h3 class="table-title">LISTA PRODUCTOS</h3>
+                    <button type="button" class="btn btn-secondary btn-sm" id="btnLimpiarFiltros">
+                        <i class="bi bi-eraser"></i> Limpiar filtros
+                    </button>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-hover" id="tblMovimientos">
+                        <thead>
+                            <tr>
+
+                                <th>PRODUCTO</th>
+                                <th>CODIGO PRODUCTO</th>
+                                <th>ID USUARIO</th>
+                                <th>FECHA REGISTRO</th>
+                                <th>...</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+        <!-- CARGAR PROTOCOLO - FORMULARIO -->
+        <div class="modal fade" id="ModalCrearProtocolos" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-labelledby="ModalCrearProtocolosLabel" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered modal-xl modal-dialog-scrollable">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title" id="ModalCrearProtocolosLabel">CARGAR PROTOCOLOS DE PRODUCTOS LINEA COMERCIAL TD</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body">
+                        <form id="frmProtocolo">
+                            <div class="row">
+                                <div class="col-md-12 mb-6">
+                                    <label for="cboNombreProducto" class="form-label required-field">PRODUCTO</label>
+                                    <select class="form-select" id="cboNombreProducto">
+                                        <option value="" selected disabled>Seleccione PRODUCTO</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label for="txtCodigoProducto" class="form-label required-field">CODIGO PRODUCTO</label>
+                                    <input type="text" class="form-control" id="txtCodigoProducto" placeholder="0000000" readonly required>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label for="txtLote" class="form-label required-field">LOTE</label>
+                                    <input type="text" maxlength="100" class="form-control" id="txtLote" placeholder="Ingrese lote" required>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-md-12 mb-6">
+                                    <label for="txtArchivo" class="form-label required-field">ARCHIVO </label>
+                                    <input type="file" class="form-control" id="txtArchivo" placeholder="Seleccione archivo" required>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-md-12 mb-6">
+                                    <label for="txtRutaArchivo" class="form-label required-field">RUTA DEL ARCHIVO </label>
+                                    <input type="text" class="form-control" id="txtRutaArchivo" placeholder="Carga Ruta Automaticamente" readonly required>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                        <button type="button" class="btn btn-primary" id="savePrimaryBtn">Ingresa Protocolo</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+
+
+
+        <style>
+            #ModalListaProtocolos .protocolos-modal-content {
+                overflow: hidden;
+                border: 1px solid var(--border-color);
+                border-radius: 16px;
+                box-shadow: 0 16px 48px rgba(0, 0, 0, 0.18);
+            }
+
+            #ModalListaProtocolos .protocolos-modal-header {
+                padding: 1.25rem 1.5rem;
+                color: var(--primary-color);
+                background: linear-gradient(135deg, #fff, var(--light-bg));
+                border-bottom: 1px solid var(--border-color);
+            }
+
+                #ModalListaProtocolos .protocolos-modal-header .modal-title {
+                    font-weight: 700;
+                    text-transform: capitalize;
+                }
+
+                #ModalListaProtocolos .protocolos-modal-header small {
+                    color: var(--secondary-color);
+                }
+
+            #ModalListaProtocolos .protocolos-modal-icon,
+            #ModalListaProtocolos .protocolos-section-icon {
+                display: grid;
+                place-items: center;
+                color: var(--primary-color);
+                background-color: rgba(44, 120, 115, 0.1);
+                border-radius: 12px;
+            }
+
+            #ModalListaProtocolos .protocolos-modal-icon {
+                width: 48px;
+                height: 48px;
+                font-size: 1.4rem;
+            }
+
+            #ModalListaProtocolos .protocolos-section-icon {
+                width: 38px;
+                height: 38px;
+                font-size: 1.1rem;
+            }
+
+            #ModalListaProtocolos .protocolos-modal-body {
+                padding: 1.5rem;
+                background-color: #fcfdfd;
+            }
+
+            #ModalListaProtocolos .protocolos-filter-panel {
+                padding: 1.25rem;
+                margin-bottom: 1.25rem;
+                background-color: var(--light-bg);
+                border: 1px solid var(--border-color);
+                border-radius: 12px;
+            }
+
+                #ModalListaProtocolos .protocolos-filter-panel h6 {
+                    color: var(--primary-color);
+                    font-weight: 700;
+                }
+
+                #ModalListaProtocolos .protocolos-filter-panel .form-control {
+                    min-height: 40px;
+                    border-color: #d7e2e1;
+                    border-radius: 8px;
+                }
+
+                    #ModalListaProtocolos .protocolos-filter-panel .form-control:focus {
+                        border-color: var(--primary-color);
+                        box-shadow: 0 0 0 0.2rem rgba(44, 120, 115, 0.15);
+                    }
+
+            #ModalListaProtocolos .protocolos-table-container {
+                border: 1px solid var(--border-color);
+                border-radius: 12px;
+            }
+
+            #ModalListaProtocolos .protocolos-table-header {
+                padding: 1rem 1.25rem;
+                background-color: #f8f9fa;
+            }
+
+                #ModalListaProtocolos .protocolos-table-header .table-title {
+                    margin-bottom: 0.2rem;
+                    font-size: 1rem;
+                }
+
+            #ModalListaProtocolos .protocolos-modal-footer {
+                padding: 1rem 1.5rem;
+                background-color: var(--light-bg);
+                border-top: 1px solid var(--border-color);
+            }
+
+        </style>
+        <div class="modal fade" id="ModalListaProtocolos" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-labelledby="ModalListaProtocolosLabel" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered modal-xl modal-dialog-scrollable protocolos-modal-dialog">
+                <div class="modal-content protocolos-modal-content">
+                    <div class="modal-header protocolos-modal-header">
+                        <div class="d-flex align-items-center gap-3">
+                            <div class="protocolos-modal-icon">
+                                <i class="bi bi-folder2-open"></i>
+                            </div>
+                            <div>
+                                <h5 class="modal-title" id="ModalListaProtocolosLabel">Lista de protocolos</h5>
+                                <small>Consulta y descarga de protocolos del producto</small>
+                            </div>
+                        </div>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+                    </div>
+
+                    <div class="modal-body protocolos-modal-body">
+                        <div class="search-filters protocolos-filter-panel">
+                            <div class="d-flex align-items-center gap-2 mb-3">
+                                <i class="bi bi-funnel protocolos-section-icon"></i>
+                                <div>
+                                    <h6 class="mb-0">Filtros de búsqueda</h6>
+                                    <small class="text-muted">Filtra los protocolos por producto o fecha</small>
+                                </div>
+                            </div>
+
+                            <div class="row g-3">
+                                <div class="col-12 col-md-6 col-lg-3">
+                                    <label class="filter-label" for="filtroProtCodigo">Código de producto</label>
+                                    <input type="text" class="form-control" id="filtroProtCodigo" placeholder="Buscar por código" />
+                                </div>
+                                <div class="col-12 col-md-6 col-lg-3">
+                                    <label class="filter-label" for="filtroProtProducto">Producto</label>
+                                    <input type="text" class="form-control" id="filtroProtProducto" placeholder="Buscar por producto" />
+                                </div>
+                                <div class="col-12 col-md-6 col-lg-3">
+                                    <label class="filter-label" for="filtroProtFechaDesde">Fecha desde</label>
+                                    <input type="date" class="form-control" id="filtroProtFechaDesde" />
+                                </div>
+                                <div class="col-12 col-md-6 col-lg-3">
+                                    <label class="filter-label" for="filtroProtFechaHasta">Fecha hasta</label>
+                                    <input type="date" class="form-control" id="filtroProtFechaHasta" />
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="data-table-container protocolos-table-container">
+                            <div class="table-header protocolos-table-header">
+                                <div>
+                                    <h3 class="table-title">Protocolos</h3>
+                                    <small class="text-muted">Documentos registrados para el producto</small>
+                                </div>
+                                <!-- Botón propio del modal: se renombró el id para no duplicarlo
+                                     con el de la tabla principal y que cada uno limpie su tabla. -->
+                                <button type="button" class="btn btn-outline-secondary btn-sm" id="btnLimpiarFiltrosProtocolos">
+                                    <i class="bi bi-eraser me-1"></i>Limpiar filtros
+                                </button>
+                            </div>
+
+                            <div class="table-responsive">
+                                <table class="table table-hover align-middle mb-0" id="tblMovimientosProtocolos">
+                                    <thead>
+                                        <tr>
+                                            <th>ID producto</th>
+                                            <th>Archivo</th>
+                                            <th>Código</th>
+                                            <th>Lote</th>
+                                            <th>Fecha de ingreso</th>
+                                            <th>PDF</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody></tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="modal-footer protocolos-modal-footer">
+                        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">
+                            <i class="bi bi-x-lg me-1"></i>Cerrar
+                        </button>
+                    @*   <button type="button" class="btn btn-primary" id="saveDescargaFinalBtn">
+                            <i class="bi bi-check-lg me-1"></i>Guardar Descarga Final
+                        </button> *@
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
