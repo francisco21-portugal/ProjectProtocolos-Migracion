@@ -38,8 +38,13 @@
         // -- Grupos de nivel 1 (se muestran si el usuario tiene AL MENOS el id del grupo padre) --
         // El grupo CONFIGURACIONES (134) se muestra si tiene alguno de sus hijos
         bool showPadre = HasFuncionalidad(243);
+        bool showMantenimientoPort = HasFuncionalidad(296);
+        bool showConsultaPort = HasFuncionalidad(300);
+        bool showPadreFarmaco = HasFuncionalidad(297);
+        bool showMantenimientoFarma = HasFuncionalidad(298);
+        bool showConsultaFarma = HasFuncionalidad(299);
         bool showAuditoria = HasFuncionalidad(257);
-        // bool showControlGroup = HasFuncionalidad(135) || HasFuncionalidad(152);
+
     }
 
 
@@ -77,133 +82,213 @@
                     </a>
                 </li>
             }
+            <!--CC > FAMILIA - NIVEL 1 (idFuncionalidad 152)-->
+            @if (showPadre)
+            {
+                <li class="nav-item nav-group">
+                    <a class="nav-link nav-group-toggle">
+                        <i class="bi bi-journal-check nav-icon"></i>
+                        <span class="menu-text">LAB PORTUGAL </span>
+                        <i class="bi bi-caret-down-fill ms-auto"></i>
+                    </a>
+                    <ul class="nav-group-items list-unstyled">
+                        @if (showMantenimientoPort)
+                        {
+                            <li class="nav-item nav-group nav-group-level2">
+                                <a class="nav-link nav-group-toggle">
+                                    <i class="bi bi-capsule nav-icon"></i>
+                                    <span class="menu-text">MANTENIMIENTO FAMILIAS</span>
+                                    <i class="bi bi-caret-down-fill ms-auto"></i>
+                                </a>
+                                <!-- NIVEL 2 -->
+                                <ul class="nav-group-items list-unstyled nav-group-level3" style="padding-left: 1.5rem;">
 
-            <li class="nav-item nav-group">
-                <a class="nav-link nav-group-toggle">
-                    <i class="bi bi-journal-check nav-icon"></i>
-                    <span class="menu-text">CONTROL DE CALIDAD</span>
-                    <i class="bi bi-caret-down-fill ms-auto"></i>
-                </a>
-                <ul class="nav-group-items list-unstyled">
-                    <!--CC > FAMILIA - NIVEL 1 (idFuncionalidad 152)-->
-                    @if (showPadre)
-                    {
-                        <li class="nav-item nav-group nav-group-level2">
-                            <a class="nav-link nav-group-toggle">
-                                <i class="bi bi-capsule nav-icon"></i>
-                                <span class="menu-text">FAMILIA</span>
-                                <i class="bi bi-caret-down-fill ms-auto"></i>
-                            </a>
-                            <!-- NIVEL 2 -->
-                            <ul class="nav-group-items list-unstyled nav-group-level3" style="padding-left: 1.5rem;">
-                                
-                                @if (HasFuncionalidad(244))
-                                {
-                                    <li class="nav-item">
-                                        <a class="nav-link" asp-action="frmBAHIA" asp-controller="ControlCalidad">
-                                            <i class="bi bi-droplet-half nav-icon"></i>BAHIA
-                                        </a>
-                                    </li>
-                                }
-                                
-                                @if (HasFuncionalidad(245))
-                                {
-                                    <li class="nav-item">
-                                        <a class="nav-link" asp-action="frmBEBES" asp-controller="ControlCalidad">
-                                            <i class="bi bi-balloon-heart nav-icon"></i>BEBES
-                                        </a>
-                                    </li>
-                                }
-                                
-                                @if (HasFuncionalidad(246))
-                                {
-                                    <li class="nav-item">
-                                        <a class="nav-link" asp-action="frmCOSMETICOS" asp-controller="ControlCalidad">
-                                            <i class="bi bi-brush nav-icon"></i>COSMÉTICOS
-                                        </a>
-                                    </li>
-                                }
-                                
-                                @if (HasFuncionalidad(247))
-                                {
-                                    <li class="nav-item">
-                                        <a class="nav-link" asp-action="frmESTADO" asp-controller="ControlCalidad">
-                                            <i class="bi bi-activity nav-icon"></i>ESTADO
-                                        </a>
-                                    </li>
-                                }
-                                
-                                @if (HasFuncionalidad(248))
-                                {
-                                    <li class="nav-item">
-                                        <a class="nav-link" asp-action="frmGALENICOS" asp-controller="ControlCalidad">
-                                            <i class="bi bi-prescription2 nav-icon"></i>GALÉNICOS
-                                        </a>
-                                    </li>
-                                }
-                                @if (HasFuncionalidad(249))
-                                {
-                                    <li class="nav-item">
-                                        <a class="nav-link" asp-action="frmGENERICOS" asp-controller="ControlCalidad">
-                                            <i class="bi bi-capsule-pill nav-icon"></i>GENÉRICOS
-                                        </a>
-                                    </li>
-                                }
-                                @if (HasFuncionalidad(250))
-                                {
-                                    <li class="nav-item">
-                                        <a class="nav-link" asp-action="frmLINEACOMERCIALTD" asp-controller="ControlCalidad">
-                                            <i class="bi bi-briefcase nav-icon"></i>LINEA COMERCIAL TD
-                                        </a>
-                                    </li>
-                                }
-                                @if (HasFuncionalidad(251))
-                                {
-                                    <li class="nav-item">
-                                        <a class="nav-link" asp-action="frmLINEACOMERCIALVM" asp-controller="ControlCalidad">
-                                            <i class="bi bi-shop nav-icon"></i>LINEA COMERCIAL VM
-                                        </a>
-                                    </li>
-                                }
-                                @if (HasFuncionalidad(252))
-                                {
-                                    <li class="nav-item">
-                                        <a class="nav-link" asp-action="frmMAQUILA" asp-controller="ControlCalidad">
-                                            <i class="bi bi-buildings nav-icon"></i>MAQUILA
-                                        </a>
-                                    </li>
-                                }
-                                @if (HasFuncionalidad(253))
-                                {
-                                    <li class="nav-item">
-                                        <a class="nav-link" asp-action="frmNATURALES" asp-controller="ControlCalidad">
-                                            <i class="bi bi-flower1 nav-icon"></i>NATURALES
-                                        </a>
-                                    </li>
-                                }
-                                @if (HasFuncionalidad(254))
-                                {
-                                    <li class="nav-item">
-                                        <a class="nav-link" asp-action="frmVARIOS" asp-controller="ControlCalidad">
-                                            <i class="bi bi-boxes nav-icon"></i>VARIOS
-                                        </a>
-                                    </li>
-                                }
-                                @if (HasFuncionalidad(255))
-                                {
-                                    <li class="nav-item">
-                                        <a class="nav-link" asp-action="frmYUMAX" asp-controller="ControlCalidad">
-                                            <i class="bi bi-gem nav-icon"></i>YUMAX
-                                        </a>
-                                    </li>
-                                }
-                            </ul>
-                        </li>
-                    }
+                                    @if (HasFuncionalidad(304))
+                                    {
+                                        <li class="nav-item">
+                                            <a class="nav-link" asp-action="frmBAHIA" asp-controller="ControlCalidad">
+                                                <i class="bi bi-droplet-half nav-icon"></i>BAHIA
+                                            </a>
+                                        </li>
+                                    }
 
-                </ul>
-            </li>
+                                    @if (HasFuncionalidad(305))
+                                    {
+                                        <li class="nav-item">
+                                            <a class="nav-link" asp-action="frmBEBES" asp-controller="ControlCalidad">
+                                                <i class="bi bi-balloon-heart nav-icon"></i>BEBES
+                                            </a>
+                                        </li>
+                                    }
 
+                                    @if (HasFuncionalidad(246))
+                                    {
+                                        <li class="nav-item">
+                                            <a class="nav-link" asp-action="frmCOSMETICOS" asp-controller="ControlCalidad">
+                                                <i class="bi bi-brush nav-icon"></i>COSMÉTICOS
+                                            </a>
+                                        </li>
+                                    }
+
+                                    @if (HasFuncionalidad(247))
+                                    {
+                                        <li class="nav-item">
+                                            <a class="nav-link" asp-action="frmESTADO" asp-controller="ControlCalidad">
+                                                <i class="bi bi-activity nav-icon"></i>ESTADO
+                                            </a>
+                                        </li>
+                                    }
+
+                                    @if (HasFuncionalidad(248))
+                                    {
+                                        <li class="nav-item">
+                                            <a class="nav-link" asp-action="frmGALENICOS" asp-controller="ControlCalidad">
+                                                <i class="bi bi-prescription2 nav-icon"></i>GALÉNICOS
+                                            </a>
+                                        </li>
+                                    }
+                                    @if (HasFuncionalidad(249))
+                                    {
+                                        <li class="nav-item">
+                                            <a class="nav-link" asp-action="frmGENERICOS" asp-controller="ControlCalidad">
+                                                <i class="bi bi-capsule-pill nav-icon"></i>GENÉRICOS
+                                            </a>
+                                        </li>
+                                    }
+                                    @if (HasFuncionalidad(250))
+                                    {
+                                        <li class="nav-item">
+                                            <a class="nav-link" asp-action="frmLINEACOMERCIALTD" asp-controller="ControlCalidad">
+                                                <i class="bi bi-briefcase nav-icon"></i>LINEA COMERCIAL TD
+                                            </a>
+                                        </li>
+                                    }
+                                    @if (HasFuncionalidad(251))
+                                    {
+                                        <li class="nav-item">
+                                            <a class="nav-link" asp-action="frmLINEACOMERCIALVM" asp-controller="ControlCalidad">
+                                                <i class="bi bi-shop nav-icon"></i>LINEA COMERCIAL VM
+                                            </a>
+                                        </li>
+                                    }
+                                    @if (HasFuncionalidad(252))
+                                    {
+                                        <li class="nav-item">
+                                            <a class="nav-link" asp-action="frmMAQUILA" asp-controller="ControlCalidad">
+                                                <i class="bi bi-buildings nav-icon"></i>MAQUILA
+                                            </a>
+                                        </li>
+                                    }
+                                    @if (HasFuncionalidad(253))
+                                    {
+                                        <li class="nav-item">
+                                            <a class="nav-link" asp-action="frmNATURALES" asp-controller="ControlCalidad">
+                                                <i class="bi bi-flower1 nav-icon"></i>NATURALES
+                                            </a>
+                                        </li>
+                                    }
+                                    @if (HasFuncionalidad(254))
+                                    {
+                                        <li class="nav-item">
+                                            <a class="nav-link" asp-action="frmVARIOS" asp-controller="ControlCalidad">
+                                                <i class="bi bi-boxes nav-icon"></i>VARIOS
+                                            </a>
+                                        </li>
+                                    }
+                                    @if (HasFuncionalidad(255))
+                                    {
+                                        <li class="nav-item">
+                                            <a class="nav-link" asp-action="frmYUMAX" asp-controller="ControlCalidad">
+                                                <i class="bi bi-gem nav-icon"></i>YUMAX
+                                            </a>
+                                        </li>
+                                    }
+
+                                </ul>
+                            </li>
+                        }
+                        @if (showConsultaPort)
+                        {
+                            <li class="nav-item nav-group nav-group-level2">
+                                <a class="nav-link nav-group-toggle">
+                                    <i class="bi bi-capsule nav-icon"></i>
+                                    <span class="menu-text">CONSULTAS</span>
+                                    <i class="bi bi-caret-down-fill ms-auto"></i>
+                                </a>
+                                <!-- NIVEL 2 -->
+                                <ul class="nav-group-items list-unstyled nav-group-level3" style="padding-left: 1.5rem;">
+                                    @if (HasFuncionalidad(301))
+                                    {
+                                        <li class="nav-item">
+                                            <a class="nav-link" asp-action="frmLOTE" asp-controller="ControlCalidad">
+                                                <i class="bi bi-search nav-icon"></i>CONSULTAR PROTOCOLOS
+                                            </a>
+                                        </li>
+                                    }
+                                </ul>
+                            </li>
+                        }
+                    </ul>
+                </li>
+            }
+
+            <!--INGRESO DE NUEVA EMPRESA AL SISTEMA-->
+            @if (showPadreFarmaco)
+            {
+                <li class="nav-item nav-group">
+                    <a class="nav-link nav-group-toggle">
+                        <i class="bi bi-journal-check nav-icon"></i>
+                        <span class="menu-text">FARMACOVIGILANCIA </span>
+                        <i class="bi bi-caret-down-fill ms-auto"></i>
+                    </a>
+                    <ul class="nav-group-items list-unstyled">
+                        @if (showMantenimientoFarma)
+                        {
+                            <li class="nav-item nav-group nav-group-level2">
+                                <a class="nav-link nav-group-toggle">
+                                    <i class="bi bi-capsule nav-icon"></i>
+                                    <span class="menu-text">MANTENIMIENTO FAMILIAS</span>
+                                    <i class="bi bi-caret-down-fill ms-auto"></i>
+                                </a>
+                                <!-- NIVEL 2 -->
+                                <ul class="nav-group-items list-unstyled nav-group-level3" style="padding-left: 1.5rem;">
+
+                                    @if (HasFuncionalidad(303))
+                                    {
+                                        <li class="nav-item">
+                                            <a class="nav-link" asp-action="frmBAHIA" asp-controller="ControlCalidad">
+                                                <i class="bi bi-droplet-half nav-icon"></i>BAHIA FARMACO
+                                            </a>
+                                        </li>
+                                    }
+                                </ul>
+                            </li>
+                        }
+                        @if (showConsultaFarma)
+                        {
+                            <li class="nav-item nav-group nav-group-level2">
+                                <a class="nav-link nav-group-toggle">
+                                    <i class="bi bi-capsule nav-icon"></i>
+                                    <span class="menu-text">CONSULTAS</span>
+                                    <i class="bi bi-caret-down-fill ms-auto"></i>
+                                </a>
+                                <!-- NIVEL 2 -->
+
+                                <ul class="nav-group-items list-unstyled nav-group-level3" style="padding-left: 1.5rem;">
+                                    @if (HasFuncionalidad(302))
+                                    {
+                                        <li class="nav-item">
+                                            <a class="nav-link" asp-action="frmLOTE" asp-controller="ControlCalidad">
+                                                <i class="bi bi-search nav-icon"></i>CONSULTAR COA
+                                            </a>
+                                        </li>
+                                    }
+                                </ul>
+                            </li>
+                        }
+                    </ul>
+                </li>
+            }
             <!-- AUDITORIA - NIVEL 1 (idFuncionalidad 138) showAuditGroup = HasFuncionalidad(138) -->
             @if (showAuditoria)
             {
@@ -247,7 +332,7 @@
             <strong>Asistente IA Portugal</strong><br> Consultas sobre inventario y control de calidad.
         </div>
     </div>
-    <div class="modal fade ia-modal" id="modalAsistenteIA" tabindex="-1" aria-labelledby="modalAsistenteIALabel" aria-hidden="true">
+   @*  <div class="modal fade ia-modal" id="modalAsistenteIA" tabindex="-1" aria-labelledby="modalAsistenteIALabel" aria-hidden="true">
         <div class="modal-dialog modal-dialog-centered modal-lg">
             <div class="modal-content ia-modal-content">
                 <div class="ia-modal-header">
@@ -300,7 +385,7 @@
                 </div>
             </div>
         </div>
-    </div>
+    </div> *@
 
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
@@ -516,6 +601,13 @@
         });
 
         $("#btnConsultarIA").on("click", function () {
+            // Si no hay internet, la consulta al asistente no se puede enviar:
+            // se avisa con un Swal y se detiene el envío.
+            if (!ufn_HayInternet()) {
+                ufn_MostrarAvisoSinInternet();
+                return;
+            }
+
             const pregunta = $("#txtPreguntaIA").val()?.trim() || "";
             const respuesta = $("#contenedorRespuestaIA");
             const boton = $(this);
@@ -579,6 +671,192 @@
         function escapeHtml(valor) {
             return $("<div>").text(valor ?? "--").html();
         }
+    </script>
+
+    @* =====================================================================
+       VALIDACIÓN GLOBAL DE CONEXIÓN A INTERNET
+       ---------------------------------------------------------------------
+       Este bloque se carga en todas las páginas que usan este Layout.
+       - Al cargar o actualizar la página se comprueba si hay internet.
+       - Si no hay internet se muestra un Swal avisando que no se podrá enviar.
+       - Se revisa cada 10 segundos y con los eventos online/offline, así el
+         botón del asistente cambia de color automáticamente sin refrescar.
+       - Expone ufn_HayInternet() y ufn_MostrarAvisoSinInternet() para que las
+         vistas (frmLOTE, formularios de protocolo, etc.) puedan validar antes
+         de ejecutar sus envíos.
+       ===================================================================== *@
+    <script>
+        (function () {
+            // Último estado conocido de la conexión. Se usa como caché para que
+            // las vistas puedan preguntar por la conexión sin esperar un fetch.
+            var ufn_EstadoInternet = true;
+
+            // Evita mostrar varios Swal iguales al mismo tiempo.
+            var ufn_AvisoAbierto = false;
+
+            // Evita lanzar dos comprobaciones simultáneas.
+            var ufn_Verificando = false;
+
+            // Direcciones ligeras usadas solo para comprobar si hay internet.
+            // Basta con que una responda para considerar que hay conexión.
+            var ufn_URLsPrueba = [
+                'https://www.gstatic.com/generate_204',
+                'https://cloudflare.com/cdn-cgi/trace'
+            ];
+
+            // Texto normal y texto de "sin internet" del globo del asistente.
+            var ufn_TextoTooltipNormal = '<strong>Asistente IA Portugal</strong><br> Consultas sobre inventario y control de calidad.';
+            var ufn_TextoTooltipSinInternet = '<strong>Asistente IA Portugal</strong><br> Sin conexión a internet. No se podrán enviar consultas.';
+
+            // Comprueba una URL con un tiempo máximo (timeout) para no colgarse.
+            function ufn_ProbarURL(url) {
+                return new Promise(function (resolve, reject) {
+                    var controlador = new AbortController();
+
+                    var temporizador = setTimeout(function () {
+                        controlador.abort();
+                        reject(new Error('Tiempo de espera agotado: ' + url));
+                    }, 4000);
+
+                    fetch(url, {
+                        method: 'GET',
+                        mode: 'no-cors',   // No necesitamos leer la respuesta.
+                        cache: 'no-store', // Evita usar una respuesta guardada.
+                        signal: controlador.signal
+                    }).then(function () {
+                        clearTimeout(temporizador);
+                        resolve(true);
+                    }).catch(function (error) {
+                        clearTimeout(temporizador);
+                        reject(error);
+                    });
+                });
+            }
+
+            // Devuelve una promesa con true si hay internet o false si no.
+            function ufn_ComprobarConexion() {
+                // navigator.onLine === false es la señal más rápida y confiable
+                // de que el equipo no tiene red; en ese caso no se hace fetch.
+                if (navigator.onLine === false) {
+                    return Promise.resolve(false);
+                }
+
+                // Respaldo para navegadores antiguos sin Promise.any:
+                // se prueba una sola URL y se responde según el resultado.
+                if (typeof Promise.any !== 'function') {
+                    return ufn_ProbarURL(ufn_URLsPrueba[0]).then(function () {
+                        return true;
+                    }).catch(function () {
+                        return false;
+                    });
+                }
+
+                // Con Promise.any basta que una URL responda para considerar
+                // que hay internet; si todas fallan, se considera sin conexión.
+                return Promise.any(ufn_URLsPrueba.map(function (url) {
+                    return ufn_ProbarURL(url);
+                })).then(function () {
+                    return true;
+                }).catch(function () {
+                    return false;
+                });
+            }
+
+            // Pinta el botón del asistente de rojo (sin internet) o normal.
+            function ufn_ActualizarBotonAsistente(hayInternet) {
+                var $boton = $('.ia-agent-trigger');  // Botón flotante del robot.
+                var $globo = $('.ia-agent-tooltip');  // Globo que aparece al pasar el mouse.
+
+                if (!hayInternet) {
+                    // Sin internet: botón rojo y mensaje de advertencia al pasar el mouse.
+                    $boton.addClass('ia-agent-offline');
+                    $boton.attr('title', 'Sin conexión a internet');
+                    $globo.html(ufn_TextoTooltipSinInternet);
+                } else {
+                    // Con internet: se restaura el color y el mensaje original.
+                    $boton.removeClass('ia-agent-offline');
+                    $boton.attr('title', 'Abrir asistente');
+                    $globo.html(ufn_TextoTooltipNormal);
+                }
+            }
+
+            // Muestra el aviso de "sin internet" con SweetAlert2.
+            // Es global porque las vistas lo llaman antes de enviar formularios.
+            window.ufn_MostrarAvisoSinInternet = function () {
+                // Si Swal no está cargado o ya hay un aviso abierto, no se duplica.
+                if (typeof Swal === 'undefined' || ufn_AvisoAbierto) {
+                    return;
+                }
+
+                ufn_AvisoAbierto = true;
+
+                Swal.fire({
+                    icon: 'warning',
+                    title: 'Sin conexión a internet',
+                    text: 'No hay conexión a internet. Lo que ejecute no se podrá enviar.',
+                    confirmButtonText: 'Entendido',
+                    confirmButtonColor: '#b02a37',
+                    allowOutsideClick: false
+                }).then(function () {
+                    ufn_AvisoAbierto = false;
+                });
+            };
+
+            // Indica si hay internet según el último estado comprobado.
+            // Uso en las vistas: if (!ufn_HayInternet()) { ... }
+            window.ufn_HayInternet = function () {
+                return navigator.onLine !== false && ufn_EstadoInternet;
+            };
+
+            // Ejecuta la comprobación y actualiza el estado visual.
+            // mostrarAviso = true cuando queremos el Swal si no hay internet.
+            window.ufn_VerificarInternet = function (mostrarAviso) {
+                if (ufn_Verificando) {
+                    return;
+                }
+                ufn_Verificando = true;
+
+                ufn_ComprobarConexion().then(function (hayInternet) {
+                    ufn_EstadoInternet = hayInternet;
+                    ufn_ActualizarBotonAsistente(hayInternet);
+
+                    if (!hayInternet && mostrarAviso) {
+                        window.ufn_MostrarAvisoSinInternet();
+                    }
+                }).catch(function () {
+                    // Ante cualquier fallo inesperado se asume sin conexión.
+                    ufn_EstadoInternet = false;
+                    ufn_ActualizarBotonAsistente(false);
+
+                    if (mostrarAviso) {
+                        window.ufn_MostrarAvisoSinInternet();
+                    }
+                }).then(function () {
+                    ufn_Verificando = false;
+                });
+            };
+
+            // 1) Al cargar o actualizar la página se valida la conexión.
+            window.ufn_VerificarInternet(true);
+
+            // 2) Si el navegador detecta que se recuperó o se perdió la red,
+            //    se actualiza el botón sin necesidad de refrescar la pantalla.
+            window.addEventListener('online', function () {
+                window.ufn_VerificarInternet(false);
+            });
+
+            window.addEventListener('offline', function () {
+                ufn_EstadoInternet = false;
+                ufn_ActualizarBotonAsistente(false);
+                window.ufn_MostrarAvisoSinInternet();
+            });
+
+            // 3) Revisión periódica (cada 10 segundos) para volver al color
+            //    normal automáticamente cuando el internet regrese.
+            setInterval(function () {
+                window.ufn_VerificarInternet(false);
+            }, 10000);
+        })();
     </script>
 </body>
 </html>

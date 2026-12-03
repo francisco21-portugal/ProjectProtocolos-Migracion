@@ -75,6 +75,10 @@ namespace ProjectInsumosCC___Migracion.Controllers
             return View();
         }
 
+        public IActionResult frmLOTE() 
+        {
+            return View();
+        }
 
         [Authorize]
         [HttpGet]
@@ -124,6 +128,42 @@ namespace ProjectInsumosCC___Migracion.Controllers
                 {
                     data = Array.Empty<ProductosModel>(),
                     codMensaje = 0,
+                    mensaje = "Ocurrió un error al consultar los protocolos."
+                });
+            }
+        }
+        [Authorize]
+        [HttpGet]
+        public IActionResult CC_ConsultarLoteProtocolo_Controller(string lote)
+        {
+            try
+            {
+                var registros = _transaccionesDatos.CC_ConsultarLoteProtocolo(lote).ToList();
+
+                var respuestaSinRegistros = registros.FirstOrDefault(registro =>
+                    registro.CodMensaje == "0");
+
+                if (respuestaSinRegistros != null)
+                {
+                    return Ok(new
+                    {
+                        data = Array.Empty<ProductosModel>(),
+                        codMensaje = respuestaSinRegistros.CodMensaje,
+                        mensaje = respuestaSinRegistros.Mensaje
+                    });
+                }
+
+                return Ok(new
+                {
+                    data = registros
+                });
+            }
+            catch (Exception)
+            {
+                return StatusCode(StatusCodes.Status500InternalServerError, new
+                {
+                    data = Array.Empty<ProductosModel>(),
+                    codMensaje = "0",
                     mensaje = "Ocurrió un error al consultar los protocolos."
                 });
             }

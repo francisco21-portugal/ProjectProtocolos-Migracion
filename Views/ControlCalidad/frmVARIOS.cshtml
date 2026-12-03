@@ -239,6 +239,12 @@
         });
         function ufn_TablaCargarProductos() {
 
+            // Si no hay internet, se avisa y no se ejecuta la búsqueda.
+            if (!ufn_HayInternet()) {
+                ufn_MostrarAvisoSinInternet();
+                return;
+            }
+
             const startTime = Date.now();
             let dataLoaded = false;
             mostrarOverlay();
@@ -337,6 +343,13 @@
 
 
         function ufn_CargaProtocolos(Valor) {
+
+
+            // Si no hay internet, se avisa y no se ejecuta la búsqueda.
+            if (!ufn_HayInternet()) {
+                ufn_MostrarAvisoSinInternet();
+                return;
+            }
 
             const startTime = Date.now();
             let dataLoaded = false;
@@ -483,11 +496,17 @@
 
         function ufnVerPDF(IDproducto) {
             //alert(IDproducto);
+            // Si no hay internet, se avisa y no se ejecuta la búsqueda.
+            if (!ufn_HayInternet()) {
+                ufn_MostrarAvisoSinInternet();
+                return;
+            }
             window.open(
                 `/ControlCalidad/VerPDF_Controller?IDproducto=${IDproducto}`,
                 '_blank'
             );
         }
+
 
 
 
@@ -638,6 +657,13 @@
 
         // Botón "Ingresa Protocolo": valida y, si todo está completo, muestra el resumen.
         $('#savePrimaryBtn').on('click', function () {
+            // Si no hay internet, no se permite enviar el registro: se avisa
+            // con un Swal y se detiene el flujo antes de validar los campos.
+            if (!ufn_HayInternet()) {
+                ufn_MostrarAvisoSinInternet();
+                return;
+            }
+
             if (!ufn_ValidarFormularioProtocolo()) {
                 // Lleva el foco al primer campo que falta completar.
                 var $primerError = $('#frmProtocolo .is-invalid').first();

@@ -1,0 +1,265 @@
+﻿@{
+    ViewData["Title"] = "COSMETICOS";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+@section Scripts {
+
+    <script>
+        $('#btnBuscar').on('click', function () {
+            // Si no hay internet, se avisa y no se ejecuta la búsqueda.
+            if (!ufn_HayInternet()) {
+                ufn_MostrarAvisoSinInternet();
+                return;
+            }
+
+            if (($('#txtLoteBuscar').val() || '').toString().trim()) {
+                ufn_LimpiarMarcaCampo('#txtLoteBuscar');
+                ufn_CargaProtocolos($('#txtLoteBuscar').val());
+            }else
+            {
+                ufn_MarcarCampoInvalido('#txtLoteBuscar','Ingresar Lote')
+            }
+        });
+
+        // Marca un campo como inválido: borde rojo, ícono en la etiqueta y mensaje.
+        function ufn_MarcarCampoInvalido(selector, mensaje) {
+            var $campo = $(selector);
+            $campo.addClass('is-invalid');
+            // TomSelect oculta el <select> original; el borde rojo se ve en su wrapper.
+            // if ($campo[0] && $campo[0].tomselect && $campo[0].tomselect.wrapper) {
+            //     $campo[0].tomselect.wrapper.classList.add('is-invalid');
+            // }
+            // Mensaje debajo del campo.
+            var $contenedor = ufn_ContenedorCampo(selector);
+            $contenedor.find('.mensaje-campo-obligatorio').remove();
+            $contenedor.append(
+                '<div class="mensaje-campo-obligatorio text-danger small mt-1">' +
+                '<i class="bi bi-exclamation-circle-fill me-1"></i>' + mensaje +
+                '</div>'
+            );
+        }
+
+        // Quita la marca de inválido, el ícono de la etiqueta y el mensaje.
+        function ufn_LimpiarMarcaCampo(selector) {
+            var $campo = $(selector);
+            $campo.removeClass('is-invalid');
+
+            if ($campo[0] && $campo[0].tomselect && $campo[0].tomselect.wrapper) {
+                $campo[0].tomselect.wrapper.classList.remove('is-invalid');
+            }
+
+            ufn_LabelCampo(selector).find('.icono-campo-faltante').remove();
+            ufn_ContenedorCampo(selector).find('.mensaje-campo-obligatorio').remove();
+        }
+
+        $('#txtLoteBuscar').on('input change', function () {
+            ufn_LimpiarMarcaCampo('#txtLoteBuscar');
+
+            // El código de producto se llena automáticamente al elegir el producto;
+            // si ya tiene valor, se quita su marca de campo faltante.
+            if (($('#txtLoteBuscar').val() || '').toString().trim()) {
+                ufn_LimpiarMarcaCampo('#txtLoteBuscar');
+            }
+        });
+        function ufn_LabelCampo(selector) {
+            var id = selector.replace('#', '');
+            return $('label[for="' + id + '"]');
+        }
+        // Devuelve el contenedor (columna) donde se coloca el mensaje del campo.
+        function ufn_ContenedorCampo(selector) {
+            var $campo = $(selector);
+            var $contenedor = $campo.closest('.mb-3, .mb-6, .col-md-12, .col-md-6');
+            return $contenedor.length ? $contenedor : $campo.parent();
+        }
+
+        function ufn_CargaProtocolos(Valor) {
+            const startTime = Date.now();
+            let dataLoaded = false;
+
+            mostrarOverlay();
+
+            if ($.fn.DataTable.isDataTable("#tblProtocolos")) {
+                $("#tblProtocolos").DataTable().clear().destroy();
+            }
+
+            $("#tblProtocolos").DataTable({
+                ajax: {
+                    url: '@Url.Action("CC_ConsultarLoteProtocolo_Controller", "ControlCalidad")',
+                    type: "GET",
+                    data: {
+                        lote: Valor
+                    },
+                    dataType: "json",
+                    dataSrc: function (response) {
+                        if (!response) {
+                            return [];
+                        }
+
+                        if (String(response.codMensaje) === "0") {
+                            Swal.fire({
+                                title: "Consulta de protocolos",
+                                text: response.mensaje || "No se encontraron protocolos para el lote.",
+                                icon: "info",
+                                confirmButtonText: "Aceptar"
+                            });
+
+                            return [];
+                        }
+
+                        return Array.isArray(response.data) ? response.data : [];
+                    },
+                    error: function (xhr, status, error) {
+                        console.error(
+                            "Error al consultar los protocolos:",
+                            status,
+                            error,
+                            xhr.responseText
+                        );
+
+                        ocultarOverlay();
+
+                        var respuesta = xhr.responseJSON;
+                        var mensaje = respuesta && respuesta.mensaje
+                            ? respuesta.mensaje
+                            : "No se pudieron cargar los protocolos.";
+
+                        var codMensaje = respuesta && respuesta.codMensaje
+                            ? "Código: " + respuesta.codMensaje + "\n"
+                            : "";
+
+                        Swal.fire({
+                            title: "Error",
+                            text: codMensaje + mensaje,
+                            icon: "error",
+                            confirmButtonText: "Aceptar"
+                        });
+                    }
+                },
+                columns: [
+                    { data: "iDproducto", defaultContent: "" },
+                    { data: "ruta", defaultContent: "" },
+                    { data: "archivo", defaultContent: "" },
+                    { data: "codigo", defaultContent: "" },
+                    { data: "producto", defaultContent: "" },
+                    { data: "lote", defaultContent: "" },
+                    { data: "idCategoria", defaultContent: "" },
+                    { data: "descCategoria", defaultContent: "" },
+                    {
+                        data: "fechaIngreso",
+                        defaultContent: "--",
+                        render: function (data) {
+                            if (!data) {
+                                return "--";
+                            }
+
+                            return String(data).replace("T", " ");
+                        }
+                    },
+                    {
+                        data: "iDproducto",
+                        render: function (data) {
+                            return `
+                                <button class="btn btn-sm btn-danger"
+                                    onclick="ufnVerPDF(${data})">
+                                    <i class="fas fa-file-pdf"></i> Ver PDF
+                                </button>
+                            `;
+                        }
+                    }
+                ],
+                language: {
+                    url: "https://cdn.datatables.net/plug-ins/2.1.5/i18n/es-MX.json",
+                    lengthMenu: "Mostrar _MENU_ registros por página",
+                    emptyTable: "No hay protocolos registrados para el lote seleccionado.",
+                    zeroRecords: "No se encontraron registros."
+                },
+                lengthMenu: [
+                    [10, 25, 50, 100],
+                    ["10", "25", "50", "100"]
+                ],
+                processing: true,
+                scrollY: "55vh",
+                scrollCollapse: true,
+                scrollX: true,
+                columnDefs: [
+                    { targets: [0], visible: false },
+                    { targets: [6], visible: false }
+                ],
+                initComplete: function () {
+                    dataLoaded = true;
+                    checkAndHideOverlay(startTime);
+                },
+                drawCallback: function () {
+                    if (!dataLoaded && this.api().ajax.json()) {
+                        dataLoaded = true;
+                        checkAndHideOverlay(startTime);
+                    }
+                }
+            });
+        }
+
+        function ufnVerPDF(IDproducto) {
+            //alert(IDproducto);
+            window.open(
+                `/ControlCalidad/VerPDF_Controller?IDproducto=${IDproducto}`,
+                '_blank'
+            );
+        }
+
+    </script>
+}
+<body>
+    <div class="container-fluid">
+        <!-- Encabezado -->
+        <div class="header py-1">
+            <h1 class="page-title">CONSULTA PROTOCOLOS</h1>
+            <p class="page-subtitle mb-0 small">CONSULTA LOS PROTOCOLOS INGRESOS POR EL LOTE</p>
+        </div>
+        <!-- Botones de acción -->
+        <div class="row mb-2">
+            <div class="col-12">
+                <div class="row align-items-end">
+                    <!-- INGRESAR LOTE -->
+                    <div class="col-12 col-md-6 mb-3">
+                        <label for="txtLoteBuscar" class="form-label required-field"> INGRESE LOTE </label>
+                        <input type="text" class="form-control" id="txtLoteBuscar" placeholder="0000000" required>
+                    </div>
+                    <!-- BOTÓN BUSCAR -->
+                    <div class="col-12 col-md-6 mb-3">
+                        <button type="button" id="btnBuscar" class="btn btn-primary-type btn-action w-100">
+                            <i class="bi bi-search"></i> BUSCAR
+                        </button>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
+        <!-- Tabla de estándares -->
+        <div class="data-table-container">
+            <div class="table-header">
+                <h3 class="table-title">LISTA</h3>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-hover" id="tblProtocolos">
+                    <thead>
+                        <tr>
+                            <th>ID PRODUCTO</th>
+                            <th>RUTA</th>
+                            <th>ARCHIVO</th>
+                            <th>CODIGO PRODUCTO</th>
+                            <th>PRODUCTO</th>
+                            <th>LOTE</th>
+                            <th>ID CATEGORIA</th>
+                            <th>FAMILIA</th>
+                            <th>FECHA INGRESO</th>
+                            <th>...</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</body>

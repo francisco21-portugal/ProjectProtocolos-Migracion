@@ -569,3 +569,39 @@ html {
         transform: translateY(0);
     }
 }
+
+/* =====================================================================
+   ESTADO "SIN INTERNET" DEL BOTÓN DEL ASISTENTE (ROBOT)
+   ---------------------------------------------------------------------
+   El Layout agrega la clase .ia-agent-offline al botón cuando la
+   comprobación de conexión falla, y la quita automáticamente cuando el
+   internet regresa. Así el botón pasa de verde a rojo sin refrescar.
+   ===================================================================== */
+.ia-agent-trigger.ia-agent-offline {
+    background: #b02a37; /* Rojo de advertencia */
+    box-shadow: 0 10px 25px rgba(176, 42, 55, 0.40);
+    animation: pulse-red 2s infinite;
+}
+
+.ia-agent-trigger.ia-agent-offline:hover {
+    background: #8f1f2b; /* Rojo más oscuro al pasar el mouse */
+    box-shadow: 0 12px 30px rgba(176, 42, 55, 0.55);
+}
+
+/* El globo informativo también cambia su borde a rojo cuando no hay internet. */
+.ia-agent-trigger.ia-agent-offline + .ia-agent-tooltip {
+    border-left-color: #b02a37;
+}
+
+/* Pulso rojo (mismo efecto que el verde, pero en rojo). */
+@keyframes pulse-red {
+    0% {
+        box-shadow: 0 0 0 0 rgba(176, 42, 55, 0.45);
+    }
+    70% {
+        box-shadow: 0 0 0 15px rgba(176, 42, 55, 0);
+    }
+    100% {
+        box-shadow: 0 0 0 0 rgba(176, 42, 55, 0);
+    }
+}

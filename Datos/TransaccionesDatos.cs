@@ -235,6 +235,74 @@ namespace ProjectInsumosCC___Migracion.Datos
 
             }
         }
+        public IEnumerable<ProductosModel> CC_ConsultarLoteProtocolo(string lote)
+        {
+            using (var conexion = new SqlConnection(cn.GetCadenaSQL()))
+            {
+                conexion.Open();
+
+                using var cmd = new SqlCommand("usp_ConsultarLoteProtocolo", conexion)
+                {
+                    CommandType = CommandType.StoredProcedure,
+                    CommandTimeout = 300
+                };
+                cmd.Parameters.Clear();
+                cmd.Parameters.Add("@Lote", SqlDbType.VarChar,20).Value = lote;
+                //cmd.Parameters.Add("@FechaFin", SqlDbType.Date).Value = FechaFin.HasValue ? FechaFin.Value.ToDateTime(TimeOnly.MinValue) : DBNull.Value;
+
+
+                using var rd = cmd.ExecuteReader(CommandBehavior.CloseConnection);
+
+                if (!rd.HasRows)
+                {
+                    yield return new ProductosModel
+                    {
+                        CodMensaje = "0",
+                        Mensaje = "No hay protocolos para mostrar."
+                    };
+
+                    yield break;
+                }
+                int xIDproducto = rd.GetOrdinal("IDproducto");
+                int xRuta = rd.GetOrdinal("Ruta");
+                int xArchivo = rd.GetOrdinal("Archivo");
+                int xCodigo = rd.GetOrdinal("Codigo");
+                int xProducto = rd.GetOrdinal("Producto");
+                int xLote = rd.GetOrdinal("Lote");
+                int xidCategoria = rd.GetOrdinal("IdCategoria");
+                int xDescCategoria = rd.GetOrdinal("Descripcion");
+                int xFechaRegistro = rd.GetOrdinal("FechaRegistro");
+
+                // Bandera para saber si ya se envió el primer registro
+                //bool primerRegistro = true;
+
+                while (rd.Read())
+                {
+                    var registro = new ProductosModel
+                    {
+                        IDproducto = rd.IsDBNull(xIDproducto) ? 0 : rd.GetInt64(xIDproducto),
+                        Ruta = rd.IsDBNull(xRuta) ? "--" : rd.GetString(xRuta),
+                        Archivo = rd.IsDBNull(xArchivo) ? "--" : rd.GetString(xArchivo),
+                        Codigo = rd.IsDBNull(xCodigo) ? "--" : rd.GetString(xCodigo),
+                        Producto = rd.IsDBNull(xProducto) ? "--" : rd.GetString(xProducto),
+                        Lote = rd.IsDBNull(xLote) ? "--" : rd.GetString(xLote),
+                        IDcategoria = rd.IsDBNull(xidCategoria) ? 0 : rd.GetInt32(xidCategoria),
+                        DescCategoria = rd.IsDBNull(xDescCategoria) ? "--" : rd.GetString(xDescCategoria),
+                        FechaIngreso = rd.IsDBNull(xFechaRegistro) ? null : rd.GetDateTime(xFechaRegistro),
+                    };
+
+                    //if (primerRegistro)
+                    //{
+                    //    registro.CodMensaje = 1;
+                    //    registro.Mensaje = string.Empty;
+                    //    primerRegistro = false;
+                    //}
+
+                    yield return registro;
+                }
+
+            }
+        }
         public async Task<ProductosModel?> ObtenerPDF(long IDproducto)
         {
             

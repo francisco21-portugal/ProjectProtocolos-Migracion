@@ -23,6 +23,8 @@
         public string? Archivo { get; set; }
         public string? Codigo { get; set; }
         public int? IDcategoria { get; set; }
+        public string? DescCategoria { get; set; }
+        public string? Producto { get; set; }
 
         public byte[]? PDF { get; set; }
 
