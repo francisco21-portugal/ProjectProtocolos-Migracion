@@ -526,26 +526,38 @@
         // =====================================================================
         $('#txtArchivo').on('change', function () {
             var archivo = this.files && this.files.length ? this.files[0] : null;
+            var $combo = $('#cboNombreProducto');
+            var combo = $combo[0];
 
             if (!archivo) {
                 $('#txtLote').val('');
                 $('#txtRutaArchivo').val('');
+                $('#txtCodigoProducto').val('');
+
+                if (combo && combo.tomselect) {
+                    combo.tomselect.clear();
+                } else {
+                    $combo.val('');
+                }
+
                 return;
             }
 
-            // Nombre sin extensión para generar el lote de prueba.
             var nombreSinExtension = archivo.name.replace(/\.[^/.]+$/, '');
-            var lotePrueba = nombreSinExtension.substring(0, 5);
-
+            var loteProducto = nombreSinExtension.substring(5, 15).trim();
+            var lotePrueba = nombreSinExtension.substring(15, 22).trim();
+            alert(loteProducto);
             $('#txtLote').val(lotePrueba);
-
-            // Ruta completa que expone el navegador para el archivo seleccionado.
             $('#txtRutaArchivo').val(this.value || archivo.name);
 
-            // Al cargar datos se quitan las marcas de validación de estos campos.
+            // Carga la lista y, cuando termina el AJAX, busca y selecciona el código.
+            cbo_ListarProductos(loteProducto);
+
             ufn_LimpiarMarcaCampo('#txtArchivo');
             ufn_LimpiarMarcaCampo('#txtRutaArchivo');
             ufn_LimpiarMarcaCampo('#txtLote');
+            ufn_LimpiarMarcaCampo('#cboNombreProducto');
+            ufn_LimpiarMarcaCampo('#txtCodigoProducto');
         });
 
         // =====================================================================
@@ -1089,7 +1101,7 @@
                         <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">
                             <i class="bi bi-x-lg me-1"></i>Cerrar
                         </button>
-                    @*   <button type="button" class="btn btn-primary" id="saveDescargaFinalBtn">
+                        @*   <button type="button" class="btn btn-primary" id="saveDescargaFinalBtn">
                             <i class="bi bi-check-lg me-1"></i>Guardar Descarga Final
                         </button> *@
                     </div>
