@@ -8,7 +8,7 @@
 
 
     <script>
-         var CodFamilia = 110;
+         var CodFamilia = 107;
         // al abrir la pagina
         $(document).ready(function() {
             // Se registran los filtros personalizados de DataTables antes de cargar
@@ -63,8 +63,18 @@
                 ufn_LimpiarFiltrosProductos();
             });
 
+            // --- FILTRO POR CATEGORÍA ---
+            // Al cambiar la categoría se recarga la lista con el CodFamilia
+            // elegido y además se filtra la columna "Categoría" en el cliente.
+            $('#filtroCategoria').on('change', function () {
+                CodFamilia = parseInt($(this).val(), 10) || 107;
+                ufn_RedibujarTabla('tblMovimientos');
+                ufn_TablaCargarProductos();
+            });
+
             // --- Modal: LISTA DE PROTOCOLOS ---
-            $('#filtroProtCodigo, #filtroProtProducto').on('input', function () {
+            // El segundo filtro busca por LOTE (antes buscaba por producto).
+            $('#filtroProtCodigo, #filtroProtLote').on('input', function () {
                 ufn_RedibujarTabla('tblMovimientosProtocolos');
             });
 
@@ -87,6 +97,31 @@
                 $(selector).DataTable().draw();
             }
         }
+
+        // Normaliza el texto de las categorías para compararlo sin acentos
+        // ni mayúsculas (COSMÉTICOS = COSMETICOS, BAHIA = Bahía, etc.).
+        function ufn_NormalizarTexto(valor) {
+            return String(valor == null ? '' : valor)
+                .normalize('NFD')
+                .replace(/[\u0300-\u036f]/g, '')
+                .toUpperCase()
+                .trim();
+        }
+
+        // Nombre de cada familia. Se usa para filtrar la columna CATEGORÍA.
+        var ufn_NombresCategorias = {
+            '100': 'NUEVO',
+            '101': 'BAHIA',
+            '102': 'COSMETICOS',
+            '103': 'ESTADO',
+            '104': 'FLORESTA',
+            '105': 'GALENICOS',
+            '106': 'GENERICOS',
+            '107': 'MAQUILA',
+            '108': 'COMERCIAL OTCX',
+            '109': 'COMERCIAL RX',
+            '110': 'VARIOS'
+        };
 
         /**
          * Filtro personalizado de la tabla principal (LISTA PRODUCTOS).
@@ -116,6 +151,17 @@
                 if (productoFila.indexOf(producto) === -1) { return false; }
             }
 
+            // Filtro por CATEGORÍA: actúa sobre la columna "Categoría"
+            // (descCategoria) del servicio, no solo sobre el parámetro del AJAX.
+            var codigoCategoria = ($('#filtroCategoria').val() || '').trim();
+            if (codigoCategoria) {
+                var nombreCategoria = ufn_NormalizarTexto(ufn_NombresCategorias[codigoCategoria] || '');
+                if (nombreCategoria) {
+                    var categoriaFila = ufn_NormalizarTexto(rowData.descCategoria || rowData.categoria || '');
+                    if (categoriaFila.indexOf(nombreCategoria) === -1) { return false; }
+                }
+            }
+
             // Filtro por rango de fechas de registro.
             return ufn_CumpleRangoFecha(rowData.fechaIngreso, '#filtroFechaDesde', '#filtroFechaHasta');
         }
@@ -123,10 +169,8 @@
         /**
          * Filtro personalizado del modal (LISTA DE PROTOCOLOS).
          * - filtroProtCodigo     -> columna "Código" (codigo)
-         * - filtroProtProducto   -> columna "Archivo" (archivo). El servicio del modal
-         *                           no devuelve el nombre del producto; el documento se
-         *                           identifica por el nombre del archivo. Si el servicio
-         *                           llegara a devolver productoNombre, también se busca.
+         * - filtroProtLote       -> columna "Lote" (lote). Antes este campo buscaba
+         *                           por producto; ahora filtra por el lote del protocolo.
          * - filtroProtFechaDesde -> columna "Fecha de ingreso" (fechaIngreso), límite inferior
          * - filtroProtFechaHasta -> columna "Fecha de ingreso" (fechaIngreso), límite superior
          */
@@ -144,14 +188,11 @@
                 if (codigoFila.indexOf(codigo) === -1) { return false; }
             }
 
-            // Filtro por "Producto" (ver comentario de la función).
-            var producto = ($('#filtroProtProducto').val() || '').trim().toLowerCase();
-            if (producto) {
-                var textoFila = [rowData.productoNombre, rowData.archivo]
-                    .filter(Boolean)
-                    .join(' ')
-                    .toLowerCase();
-                if (textoFila.indexOf(producto) === -1) { return false; }
+            // Filtro por lote del protocolo (coincidencia parcial).
+            var lote = ($('#filtroProtLote').val() || '').trim().toLowerCase();
+            if (lote) {
+                var loteFila = String(rowData.lote || '').toLowerCase();
+                if (loteFila.indexOf(lote) === -1) { return false; }
             }
 
             // Filtro por rango de fechas de ingreso.
@@ -206,13 +247,18 @@
             $('#filtroProducto').val('');
             $('#filtroFechaDesde').val('');
             $('#filtroFechaHasta').val('');
-            ufn_RedibujarTabla('tblMovimientos');
+
+            // La categoría vuelve al valor por defecto (MAQUILA = 107) y se
+            // recarga la tabla para que el AJAX use ese código otra vez.
+            $('#filtroCategoria').val('107');
+            CodFamilia = 107;
+            ufn_TablaCargarProductos();
         }
 
         /** Limpia los filtros del modal de protocolos y redibuja la tabla. */
         function ufn_LimpiarFiltrosProtocolos() {
             $('#filtroProtCodigo').val('');
-            $('#filtroProtProducto').val('');
+            $('#filtroProtLote').val('');
             $('#filtroProtFechaDesde').val('');
             $('#filtroProtFechaHasta').val('');
             ufn_RedibujarTabla('tblMovimientosProtocolos');
@@ -234,9 +280,9 @@
         });
 
         // CADA VEZ QUE SE ABRE EL MODAL
-        $("#ModalCrearProtocolos").on("show.bs.modal", function() {
+        /*$("#ModalCrearProtocolos").on("show.bs.modal", function() {
             cbo_ListarProductos(null);
-        });
+        });*/
         function ufn_TablaCargarProductos() {
 
             // Si no hay internet, se avisa y no se ejecuta la búsqueda.
@@ -264,7 +310,11 @@
                     dataType: "json",
                     dataSrc: function (response) {
                         if (!response || !Array.isArray(response.data)) { return []; }
-                        return response.data;
+                        // Igual que en el modal: se descarta la fila "aviso" del
+                        // servicio para que no aparezca un registro falso.
+                        return response.data.filter(function (fila) {
+                            return fila && String(fila.CodMensaje || fila.codMensaje || '') !== '0';
+                        });
                     },
                     error: function (xhr, status, error) {
                         console.error("Error real al cargar los movimientos:", status, error,xhr.responseText);
@@ -280,6 +330,7 @@
                 columns: [
                     {   data: "productoNombre",defaultContent: "" },
                     {   data: "codigoProducto", defaultContent: "" },
+                    {   data: "descCategoria", defaultContent: "" },
                     {   data: "iDusuario", defaultContent: "" },
                     {   data: "fechaIngreso", defaultContent: "--",
                         render: function (data) {
@@ -325,7 +376,7 @@
                 scrollY: "55vh",
                 scrollCollapse: true,
                 scrollX: true,
-                columnDefs: [ { targets: [2], visible: false } ],
+                columnDefs: [ { targets: [3], visible: false } ],
                 initComplete: function () {
                     dataLoaded = true;
                     // Recuperar los filtros generales después de recargar por fecha.
@@ -343,9 +394,6 @@
 
 
         function ufn_CargaProtocolos(Valor) {
-
-
-
 
             // Si no hay internet, se avisa y no se ejecuta la búsqueda.
             if (!ufn_HayInternet()) {
@@ -373,7 +421,12 @@
                     dataType: "json",
                     dataSrc: function (response) {
                         if (!response || !Array.isArray(response.data)) { return []; }
-                        return response.data;
+                        // El servicio antes devolvía una fila "aviso" con CodMensaje = 0
+                        // cuando no había protocolos; DataTables la dibujaba como una
+                        // línea vacía. Se descarta para que emptyTable funcione.
+                        return response.data.filter(function (fila) {
+                            return fila && String(fila.CodMensaje || fila.codMensaje || '') !== '0';
+                        });
                     },
                     error: function (xhr, status, error) {
                         console.error("Error real al cargar los movimientos:", status, error,xhr.responseText);
@@ -387,11 +440,11 @@
                     }
                 },
                 columns: [
-                    {   data: "iDproducto", defaultContent: "" },
-                    {   data: "archivo",defaultContent: "" },
-                    {   data: "codigo", defaultContent: "" },
-                    {   data: "lote", defaultContent: "" },
-                    {   data: "fechaIngreso", defaultContent: "--",
+                    {   data: "iDproducto", },
+                    {   data: "archivo",},
+                    {   data: "codigo", },
+                    {   data: "lote", },
+                    {   data: "fechaIngreso",
                         render: function (data) {
                             if (!data) { return "--"; }
                             return String(data).replace("T", " ");
@@ -436,69 +489,10 @@
             });
         };
 
-        function cbo_ListarProductos(idSeleccionado = null) {
-            $.ajax({
-                url: '@Url.Action("CC_ListarProductosPorCategoria_Controller", "ControlCalidad")',
-                type: "GET",
-                data: {
-                    idCategoria: CodFamilia
-                },
-                dataType: "json",
-                success: function (response) {
-                    const select = $("#cboNombreProducto");
 
-                    // Destruir TomSelect antes de modificar el select original.
-                    if (select[0].tomselect) {
-                        select[0].tomselect.destroy();
-                    }
-
-                    select.empty().append('<option value="">Seleccionar</option>');
-
-                    $.each(response.data || [], function (i, elemento) {
-                        select.append(
-                            $("<option>")
-                                .val(elemento.codigoProducto)
-                                .attr("data-codigoproducto", elemento.codigoProducto)
-                                .text(elemento.productoNombre)
-                        );
-                    });
-
-                    const ts = new TomSelect("#cboNombreProducto", {
-                        placeholder: "Buscar Producto...",
-                        maxOptions: null,
-                        searchField: ["text","codigoproducto"],
-                        create: false
-                    });
-
-                    ts.on("change", function () {
-                        ts.wrapper.classList.remove("is-invalid");
-                    });
-
-                    if (idSeleccionado != null) {
-                        ts.setValue(idSeleccionado);
-                        select.trigger("change");
-                    }
-                },
-                error: function (xhr, status, error) {
-                    console.error("Error cargando combo:", status, error, xhr.responseText);
-                }
-            });
-        }
-
-
-        $("#cboNombreProducto").on("change", function () {
-            var opcion = $("#cboNombreProducto option:selected");
-            if ($(this).val() !== "") {
-                var xcodigoProducto = opcion.data("codigoproducto");
-                $("#txtCodigoProducto").val(xcodigoProducto);
-            } else {
-                $("#txtCodigoProducto").val("");
-            }
-        });
 
         function ufnVerPDF(IDproducto) {
             //alert(IDproducto);
-            // Si no hay internet, se avisa y no se ejecuta la búsqueda.
             if (!ufn_HayInternet()) {
                 ufn_MostrarAvisoSinInternet();
                 return;
@@ -509,17 +503,16 @@
             );
         }
 
-
-
-
-
+        // =====================================================================
         // >>> BLOQUE PROTOCOLO (validador + lote prueba + ruta + AJAX) >>>
         // =====================================================================
         // CARGA DEL PDF: LOTE DE PRUEBA Y RUTA DEL ARCHIVO
         // ---------------------------------------------------------------------
         // Al seleccionar un archivo:
-        //   1) Se toman los primeros 5 caracteres del nombre (sin extensión) como
-        //      LOTE de prueba (ejemplo: "Protocolo.pdf" -> "Proto").
+        //   1) El nombre sin extensión se interpreta por posiciones:
+        //      - producto: caracteres 5..14
+        //      - lote: caracteres 15..21
+        //      - país y observaciones se deducen del texto del nombre.
         //   2) Se guarda en "RUTA DEL ARCHIVO" el valor completo que expone el input.
         //      NOTA: por seguridad el navegador NO entrega la ruta real del disco;
         //      entrega algo como "C:\fakepath\archivo.pdf". Ese valor completo es
@@ -527,50 +520,135 @@
         // =====================================================================
         $('#txtArchivo').on('change', function () {
             var archivo = this.files && this.files.length ? this.files[0] : null;
-            var $combo = $('#cboNombreProducto');
-            var combo = $combo[0];
 
             if (!archivo) {
                 $('#txtLote').val('');
                 $('#txtRutaArchivo').val('');
-                $('#txtCodigoProducto').val('');
-
-                if (combo && combo.tomselect) {
-                    combo.tomselect.clear();
-                } else {
-                    $combo.val('');
-                }
-
                 return;
             }
 
+            // Nombre sin extensión para generar el lote de prueba.
             var nombreSinExtension = archivo.name.replace(/\.[^/.]+$/, '');
-            var loteProducto = nombreSinExtension.substring(5, 15).trim();
-            var lotePrueba = nombreSinExtension.substring(15, 22).trim();
-            alert(loteProducto);
+            var Producto = nombreSinExtension.substring(5, 15);
+            var lotePrueba = nombreSinExtension.substring(15, 22);
+            var nombre = nombreSinExtension.toUpperCase();
+            //alert(Producto);
+            // BUSCAR PAIS
+            var paises = ["BOLIVIA", "CHILE", "ECUADOR", "GUATEMALA", "PARAGUAY"];
+            var Pais = paises.find(pais => nombre.includes(pais)) || "PERU";
+            // BUSCAR OBSERVACIONES
+            var Observaciones = nombre.endsWith("MM") ? "MUESTRA MEDICA" : nombre.endsWith("M") ? "MUESTRA": null;
+
             $('#txtLote').val(lotePrueba);
+            $('#cboPais').val(Pais);
+            $('#txtObservaciones').val(Observaciones);
+
+            // Ruta completa que expone el navegador para el archivo seleccionado.
             $('#txtRutaArchivo').val(this.value || archivo.name);
-
-            // Carga la lista y, cuando termina el AJAX, busca y selecciona el código.
-            cbo_ListarProductos(loteProducto);
-
+            ufn_ObtenerDatoProducto(Producto);
+            // Al cargar datos se quitan las marcas de validación de estos campos.
             ufn_LimpiarMarcaCampo('#txtArchivo');
             ufn_LimpiarMarcaCampo('#txtRutaArchivo');
             ufn_LimpiarMarcaCampo('#txtLote');
-            ufn_LimpiarMarcaCampo('#cboNombreProducto');
+            ufn_LimpiarMarcaCampo('#cboPais');
+            ufn_LimpiarMarcaCampo('#txtObservaciones');
+            ufn_LimpiarMarcaCampo('#txtNombreProducto');
             ufn_LimpiarMarcaCampo('#txtCodigoProducto');
+            ufn_LimpiarMarcaCampo('#txtCategoria');
         });
 
+
+            async function ufn_ObtenerDatoProducto(codigo) {
+                const url = '@Url.Action("CC_ObtenerDatoProducto_Controller", "ControlCalidad")'
+                    + '?codigo=' + encodeURIComponent(codigo);
+
+                const response = await fetch(url);
+                const resultado = await response.json();
+                const codMensaje = resultado.CodMensaje ?? resultado.codMensaje ?? 0;
+
+                if (!response.ok || Number(codMensaje) !== 1) {
+                    throw new Error(
+                        resultado.Mensaje
+                        ?? resultado.mensaje
+                        ?? 'No se pudo obtener el producto.'
+                    );
+                }
+
+                const producto = resultado.Datos ?? resultado.datos;
+                $('#txtNombreProducto').val((producto.Producto ?? producto.producto ?? '').trim());
+
+                $('#txtCodigoProducto').val((producto.Codigo ?? producto.codigo ?? '').trim());
+
+                var categoriaProducto = (producto.Descripcion ?? producto.descripcion ?? '').trim();
+                var idCategoriaProducto = String(producto.IDcategoria ?? producto.iDcategoria ?? '').trim();
+
+                // Esta vista solo acepta protocolos de su propia familia.
+                if (!ufn_CategoriaCorresponde(idCategoriaProducto, categoriaProducto)) {
+                    ufn_RechazarArchivoPorCategoria(categoriaProducto);
+                    return null;
+                }
+
+                $('#txtCategoria').val(categoriaProducto);
+                return producto;
+            }
+
+            // --- VALIDACIÓN DE FAMILIA (no se aplica en frmGENERAL) ---
+            // CodFamilia es el código de esta vista; NombreFamilia su categoría.
+            var NombreFamilia = '@ViewData["Title"]';
+
+            // Compara el código y la descripción de la categoría del producto
+            // contra la familia de la vista, sin acentos ni mayúsculas.
+            function ufn_NormalizarCategoria(valor) {
+                return ufn_NormalizarTexto(valor);
+            }
+
+            function ufn_CategoriaCorresponde(idCategoria, descripcionCategoria) {
+                var codigo = String(idCategoria || '').trim();
+                var descripcion = ufn_NormalizarCategoria(descripcionCategoria);
+                var familia = ufn_NormalizarCategoria(NombreFamilia);
+
+                if (codigo && codigo === String(CodFamilia)) { return true; }
+                if (descripcion && familia &&
+                    (descripcion === familia || descripcion.indexOf(familia) !== -1)) {
+                    return true;
+                }
+                return false;
+            }
+
+            // Avisa y limpia los datos cargados cuando la categoría del
+            // producto no pertenece a esta familia.
+            function ufn_RechazarArchivoPorCategoria(categoria) {
+                $('#txtArchivo').val('');
+                $('#txtLote').val('');
+                $('#txtRutaArchivo').val('');
+                $('#txtNombreProducto').val('');
+                $('#txtCodigoProducto').val('');
+                $('#txtCategoria').val('');
+                $('#cboPais').val('');
+                $('#txtObservaciones').val('');
+
+                Swal.fire({
+                    icon: 'warning',
+                    title: 'Categoría no correspondiente',
+                    text: 'El producto pertenece a la categoría "' + (categoria || 'desconocida') +
+                        '". Esta vista solo permite registrar protocolos de ' + NombreFamilia +
+                        '. Se limpiaron los datos cargados del archivo.',
+                    confirmButtonText: 'Aceptar'
+                });
+            }
         // =====================================================================
         // VALIDADOR DEL FORMULARIO "CARGAR PROTOCOLO"
         // =====================================================================
-        // Campos obligatorios y mensaje que se muestra si están vacíos.
+        // Campos obligatorios. "cboPais" es un combo: se exige seleccionar
+        // un país. "txtObservaciones" NO está en esta lista: es opcional.
         var ufn_CamposProtocolo = [
-            { selector: '#cboNombreProducto', mensaje: 'Seleccione un producto.' },
+            { selector: '#txtNombreProducto', mensaje: 'Seleccione un producto.' },
             { selector: '#txtCodigoProducto', mensaje: 'Falta el código de producto.' },
             { selector: '#txtLote', mensaje: 'Falta ingresar el lote.' },
             { selector: '#txtArchivo', mensaje: 'Falta seleccionar el archivo PDF.' },
-            { selector: '#txtRutaArchivo', mensaje: 'Falta la ruta del archivo.' }
+            { selector: '#txtRutaArchivo', mensaje: 'Falta la ruta del archivo.' },
+            { selector: '#cboPais', mensaje: 'Seleccione un país.' },
+            { selector: '#txtCategoria', mensaje: 'Falta Categoria' }
         ];
 
         // Devuelve el contenedor (columna) donde se coloca el mensaje del campo.
@@ -628,11 +706,13 @@
             ufn_ContenedorCampo(selector).find('.mensaje-campo-obligatorio').remove();
         }
 
-        // Recorre los campos y devuelve true solo si todos tienen valor.
+        // Recorre los campos y devuelve true solo si todos están completos.
         function ufn_ValidarFormularioProtocolo() {
             var valido = true;
 
             ufn_CamposProtocolo.forEach(function (campo) {
+                // Todos los campos obligatorios, incluido el combo de país,
+                // se validan por su valor seleccionado/escrito.
                 var valor = ($(campo.selector).val() || '').toString().trim();
 
                 if (!valor) {
@@ -651,9 +731,18 @@
             if (this.id) { ufn_LimpiarMarcaCampo('#' + this.id); }
         });
 
+        // Al elegir un país en el combo se quita la advertencia.
+        $('#cboPais').on('change', function () {
+            ufn_LimpiarMarcaCampo('#cboPais');
+        });
+        // Al elegir un categoria en el combo se quita la advertencia.
+        $('#txtCategoria').on('change', function () {
+            ufn_LimpiarMarcaCampo('#txtCategoria');
+        });
+
         // TomSelect dispara el change sobre el <select> original.
-        $('#cboNombreProducto').on('change', function () {
-            ufn_LimpiarMarcaCampo('#cboNombreProducto');
+        $('#txtNombreProducto').on('change', function () {
+            ufn_LimpiarMarcaCampo('#txtNombreProducto');
 
             // El código de producto se llena automáticamente al elegir el producto;
             // si ya tiene valor, se quita su marca de campo faltante.
@@ -673,6 +762,7 @@
         $('#savePrimaryBtn').on('click', function () {
             // Si no hay internet, no se permite enviar el registro: se avisa
             // con un Swal y se detiene el flujo antes de validar los campos.
+
             if (!ufn_HayInternet()) {
                 ufn_MostrarAvisoSinInternet();
                 return;
@@ -685,15 +775,17 @@
                 return;
             }
 
-            // Datos que se muestran en el resumen y luego se envían al AJAX de prueba.
+            // Datos del resumen y del envío: se incluye el país elegido en el
+            // combo y las observaciones (pueden quedar vacías: son opcionales).
             var archivoInput = $('#txtArchivo')[0];
             var datos = {
-                producto: $('#cboNombreProducto option:selected').text().trim(),
+                producto: $('#txtNombreProducto').val().trim(),
                 codigoProducto: ($('#txtCodigoProducto').val() || '').trim(),
                 lote: ($('#txtLote').val() || '').trim(),
                 archivo: archivoInput && archivoInput.files.length ? archivoInput.files[0].name : '',
                 rutaArchivo: ($('#txtRutaArchivo').val() || '').trim(),
-                idCategoria: CodFamilia
+                pais: ($('#cboPais').val() || '').trim(),
+                observaciones: ($('#txtObservaciones').val() || '').trim()
             };
 
             ufn_MostrarResumenProtocolo(datos);
@@ -701,6 +793,9 @@
 
         // Muestra el resumen con SweetAlert2 y los botones Aceptar / Regresar.
         function ufn_MostrarResumenProtocolo(datos) {
+            // Las observaciones solo se muestran si el usuario las escribió.
+            var filaObservaciones = datos.observaciones
+                ? '<p class="mb-0"><strong>Observaciones:</strong> ' + ufn_EscapeHtml(datos.observaciones) + '</p>' : '';
             Swal.fire({
                 title: 'Confirmar protocolo',
                 html:
@@ -709,7 +804,9 @@
                     '<p class="mb-1"><strong>Código producto:</strong> ' + ufn_EscapeHtml(datos.codigoProducto) + '</p>' +
                     '<p class="mb-1"><strong>Lote:</strong> ' + ufn_EscapeHtml(datos.lote) + '</p>' +
                     '<p class="mb-1"><strong>Archivo:</strong> ' + ufn_EscapeHtml(datos.archivo) + '</p>' +
-                    '<p class="mb-0"><strong>Ruta del archivo:</strong> ' + ufn_EscapeHtml(datos.rutaArchivo) + '</p>' +
+                    '<p class="mb-1"><strong>Ruta del archivo:</strong> ' + ufn_EscapeHtml(datos.rutaArchivo) + '</p>' +
+                    '<p class="mb-1"><strong>País:</strong> ' + ufn_EscapeHtml(datos.pais) + '</p>' +
+                    filaObservaciones +
                     '</div>',
                 icon: 'question',
                 showCancelButton: true,
@@ -721,9 +818,9 @@
                 focusCancel: true
             }).then(function (resultado) {
                 // "Regresar": solo se cierra el SweetAlert y el modal sigue abierto.
-                // "Aceptar": se envía la información al AJAX de prueba.
+                // "Aceptar": se envía la información al controlador.
                 if (resultado.isConfirmed) {
-                    ufn_RegistrarProtocoloPrueba(datos);
+                    ufn_RegistrarProtocolo(datos);
                 }
             });
         }
@@ -734,69 +831,135 @@
         }
 
         // =====================================================================
-        // AJAX DE PRUEBA: envía los datos al controlador.
-        // NOTA: el endpoint es de prueba y NO persiste en base de datos.
-        // =====================================================================
-        function ufn_RegistrarProtocoloPrueba(datos) {
-            Swal.fire({
-                title: 'Registrando...',
-                text: 'Espere un momento por favor.',
-                allowOutsideClick: false,
-                didOpen: function () { Swal.showLoading(); }
-            });
+        // ENVÍO AJAX AL CONTROLADOR
+        function ufn_RegistrarProtocolo(datos) {
+            var archivoInput = $('#txtArchivo')[0];
+            var archivoPdf = archivoInput && archivoInput.files.length
+                ? archivoInput.files[0]
+                : null;
 
-            $.ajax({
-                url: '@Url.Action("CC_RegistrarProtocoloPrueba_Controller", "ControlCalidad")',
-                type: 'POST',
-                dataType: 'json',
-                data: datos,
-                success: function (respuesta) {
-                    if (respuesta && respuesta.exito) {
-                        Swal.fire({
-                            icon: 'success',
-                            title: 'Registro de prueba',
-                            text: respuesta.mensaje || 'Protocolo registrado (prueba).',
-                            confirmButtonText: 'Aceptar'
-                        }).then(function () {
-                            ufn_LimpiarFormularioProtocolo();
-                        });
-                    } else {
-                        Swal.fire({
-                            icon: 'error',
-                            title: 'Error',
-                            text: (respuesta && respuesta.mensaje) || 'No se pudo registrar el protocolo.'
-                        });
-                    }
-                },
-                error: function (xhr, status, error) {
-                    console.error('Error AJAX registro prueba:', status, error, xhr.responseText);
+            if (!archivoPdf) {
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Error',
+                    text: 'Debe seleccionar el archivo PDF.'
+                });
+                return;
+            }
+
+            var lector = new FileReader();
+
+            lector.onload = function () {
+                var resultadoLectura = String(lector.result || '');
+                var pdfBase64 = resultadoLectura.includes(',')
+                    ? resultadoLectura.split(',')[1]
+                    : '';
+
+                if (!pdfBase64) {
                     Swal.fire({
                         icon: 'error',
                         title: 'Error',
-                        text: 'Ocurrió un error al registrar el protocolo (prueba).'
+                        text: 'No se pudo leer el archivo PDF.'
                     });
+                    return;
                 }
-            });
-        }
+
+                var protocolo = {
+                    Ruta: datos.rutaArchivo,
+                    Archivo: datos.archivo,
+                    CodigoProd: datos.codigoProducto,
+                    Lote: datos.lote,
+                    PDF: pdfBase64,
+                    IDusuario: localStorage.getItem('userid'),
+                    Pais: datos.pais,
+                    Observaciones: datos.observaciones
+                };
+
+                Swal.fire({
+                    title: 'Registrando...',
+                    text: 'Espere un momento por favor.',
+                    allowOutsideClick: false,
+                    didOpen: function () {
+                        Swal.showLoading();
+                    }
+                });
+                $.ajax({
+                    url: '@Url.Action("CC_AgregarProtocoloPortugal_Controller", "ControlCalidad")',
+                    type: 'POST',
+                    contentType: 'application/json; charset=utf-8',
+                    dataType: 'json',
+                    data: JSON.stringify(protocolo),
+                    success: function (respuesta) {
+                        var codMensaje = respuesta?.CodMensaje ?? respuesta?.codMensaje ?? 0;
+                        var mensaje = respuesta?.Mensaje
+                            ?? respuesta?.mensaje
+                            ?? 'El servidor no devolvió un mensaje.';
+
+                        if (Number(codMensaje) === 1) {
+                            Swal.fire({
+                                icon: 'success',
+                                title: 'Protocolo registrado',
+                                text: mensaje,
+                                confirmButtonText: 'Aceptar'
+                            }).then(function () {
+                                ufn_LimpiarFormularioProtocolo();
+                            });
+                        } else {
+                            Swal.fire({
+                                icon: 'error',
+                                title: 'No se pudo registrar',
+                                text: mensaje
+                            });
+                        }
+                    },
+                    error: function (xhr, status, error) {
+                        console.error('Error AJAX registro protocolo:', status, error, xhr.responseText);
+
+                        var respuesta = xhr.responseJSON;
+                        var mensaje = respuesta?.Mensaje
+                            ?? respuesta?.mensaje
+                            ?? 'Ocurrió un error al registrar el protocolo.';
+
+                        Swal.fire({
+                            icon: 'error',
+                            title: 'Error',
+                            text: mensaje
+                        });
+                    }
+                });
+            };
+
+            lector.onerror = function () {
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Error',
+                    text: 'No se pudo leer el archivo PDF.'
+                });
+            };
+
+            lector.readAsDataURL(archivoPdf);
+        };
 
         // Limpia el formulario después de un registro exitoso (el modal sigue abierto).
         function ufn_LimpiarFormularioProtocolo() {
             $('#frmProtocolo')[0].reset();
 
             // TomSelect conserva su valor; se limpia manualmente.
-            if ($('#cboNombreProducto')[0] && $('#cboNombreProducto')[0].tomselect) {
-                $('#cboNombreProducto')[0].tomselect.clear();
+            if ($('#txtNombreProducto')[0] && $('#txtNombreProducto')[0].tomselect) {
+                $('#txtNombreProducto')[0].tomselect.clear();
             }
 
             $('#txtLote').val('');
             $('#txtRutaArchivo').val('');
+            $('#txtObservaciones').val('');
+            $('#cboPais').val('');
+            $('#txtCategoria').val('');
 
             ufn_CamposProtocolo.forEach(function (campo) {
                 ufn_LimpiarMarcaCampo(campo.selector);
             });
         }
 
-        // <<< FIN BLOQUE PROTOCOLO <<<
 
     </script>
 
@@ -828,6 +991,23 @@
             <!-- FILTROS DE BÚSQUEDA POR COLUMNA -->
             <div class="filtros-tabla mb-3">
                 <div class="row g-2">
+                    <div class="col-12 col-md-6 col-lg-3">
+                        <label class="filter-label" for="filtroCategoria">Categoría</label>
+                        <select class="form-select form-select-sm" id="filtroCategoria">
+                            <!-- Por defecto se carga la categoría MAQUILA (107). -->
+                            <option value="100">NUEVO</option>
+                            <option value="101">BAHIA</option>
+                            <option value="102">COSMÉTICOS</option>
+                            <option value="103">ESTADO</option>
+                            <option value="104">FLORESTA</option>
+                            <option value="105">GALÉNICOS</option>
+                            <option value="106">GENÉRICOS</option>
+                            <option value="107" selected>MAQUILA</option>
+                            <option value="108">COMERCIAL OTCX</option>
+                            <option value="109">COMERCIAL RX</option>
+                            <option value="110">VARIOS</option>
+                        </select>
+                    </div>
                     <div class="col-12 col-md-6 col-lg-3">
                         <label class="filter-label" for="filtroCodigo">Cod. Producto</label>
                         <input type="text" class="form-control form-control-sm" id="filtroCodigo" placeholder="Buscar por código" />
@@ -861,6 +1041,7 @@
 
                                 <th>PRODUCTO</th>
                                 <th>CODIGO PRODUCTO</th>
+                                <th>CATEGORIA</th>
                                 <th>ID USUARIO</th>
                                 <th>FECHA REGISTRO</th>
                                 <th>...</th>
@@ -884,10 +1065,20 @@
                         <form id="frmProtocolo">
                             <div class="row">
                                 <div class="col-md-12 mb-6">
-                                    <label for="cboNombreProducto" class="form-label required-field">PRODUCTO</label>
-                                    <select class="form-select" id="cboNombreProducto">
-                                        <option value="" selected disabled>Seleccione PRODUCTO</option>
-                                    </select>
+                                    <label for="txtArchivo" class="form-label required-field">ARCHIVO </label>
+                                    <input type="file" class="form-control" id="txtArchivo" placeholder="Seleccione archivo" required>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-md-12 mb-6">
+                                    <label for="txtRutaArchivo" class="form-label required-field">RUTA DEL ARCHIVO </label>
+                                    <input type="text" class="form-control" id="txtRutaArchivo" placeholder="Carga Ruta Automaticamente" readonly required>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-md-12 mb-6">
+                                    <label for="txtNombreProducto" class="form-label required-field">PRODUCTO</label>
+                                    <input type="text" class="form-control" id="txtNombreProducto" placeholder="XXXXXXX" readonly required>
                                 </div>
                             </div>
                             <div class="row">
@@ -897,19 +1088,35 @@
                                 </div>
                                 <div class="col-md-6 mb-3">
                                     <label for="txtLote" class="form-label required-field">LOTE</label>
-                                    <input type="text" maxlength="100" class="form-control" id="txtLote" placeholder="Ingrese lote" required>
+                                    <input type="text" maxlength="100" class="form-control" id="txtLote" placeholder="Ingrese lote" readonly required>
                                 </div>
                             </div>
+
+
+                            <!-- PAÍS: combo box. Obligatorio seleccionar uno. -->
                             <div class="row">
-                                <div class="col-md-12 mb-6">
-                                    <label for="txtArchivo" class="form-label required-field">ARCHIVO </label>
-                                    <input type="file" class="form-control" id="txtArchivo" placeholder="Seleccione archivo" required>
+                                <div class="col-md-6 mb-6">
+                                    <label for="cboPais" class="form-label required-field">PAÍS</label>
+                                    <select class="form-select" id="cboPais" disabled required>
+                                        <option value="">Seleccionar país...</option>
+                                        <option value="PERU">Perú</option>
+                                        <option value="CHILE">Chile</option>
+                                        <option value="ECUADOR">Ecuador</option>
+                                        <option value="BOLIVIA">Bolivia</option>
+                                        <option value="GUATEMALA">Guatemala</option>
+                                        <option value="PARAGUAY">Paraguay</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-6 mb-6">
+                                    <label for="txtCategoria" class="form-label required-field">Categoria Producto</label>
+                                    <input type="text" maxlength="100" class="form-control" id="txtCategoria" placeholder="XXXXXX" readonly required>
                                 </div>
                             </div>
+                            <!-- OBSERVACIONES: campo opcional (sin required). -->
                             <div class="row">
                                 <div class="col-md-12 mb-6">
-                                    <label for="txtRutaArchivo" class="form-label required-field">RUTA DEL ARCHIVO </label>
-                                    <input type="text" class="form-control" id="txtRutaArchivo" placeholder="Carga Ruta Automaticamente" readonly required>
+                                    <label for="txtObservaciones" class="form-label">OBSERVACIONES (OPCIONAL)</label>
+                                    <textarea class="form-control" id="txtObservaciones" rows="2" maxlength="200" placeholder="Ingrese observaciones (opcional)"></textarea>
                                 </div>
                             </div>
                         </form>
@@ -1043,7 +1250,7 @@
                                 <i class="bi bi-funnel protocolos-section-icon"></i>
                                 <div>
                                     <h6 class="mb-0">Filtros de búsqueda</h6>
-                                    <small class="text-muted">Filtra los protocolos por producto o fecha</small>
+                                    <small class="text-muted">Filtra los protocolos por código, lote o fecha</small>
                                 </div>
                             </div>
 
@@ -1053,8 +1260,8 @@
                                     <input type="text" class="form-control" id="filtroProtCodigo" placeholder="Buscar por código" />
                                 </div>
                                 <div class="col-12 col-md-6 col-lg-3">
-                                    <label class="filter-label" for="filtroProtProducto">Producto</label>
-                                    <input type="text" class="form-control" id="filtroProtProducto" placeholder="Buscar por producto" />
+                                    <label class="filter-label" for="filtroProtLote">Lote</label>
+                                    <input type="text" class="form-control" id="filtroProtLote" placeholder="Buscar por lote" />
                                 </div>
                                 <div class="col-12 col-md-6 col-lg-3">
                                     <label class="filter-label" for="filtroProtFechaDesde">Fecha desde</label>
@@ -1102,12 +1309,13 @@
                         <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">
                             <i class="bi bi-x-lg me-1"></i>Cerrar
                         </button>
-                    @*   <button type="button" class="btn btn-primary" id="saveDescargaFinalBtn">
+                        @*   <button type="button" class="btn btn-primary" id="saveDescargaFinalBtn">
                             <i class="bi bi-check-lg me-1"></i>Guardar Descarga Final
                         </button> *@
                     </div>
                 </div>
             </div>
         </div>
+
     </div>
 </body>

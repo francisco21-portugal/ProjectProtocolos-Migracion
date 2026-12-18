@@ -14,63 +14,73 @@ namespace ProjectInsumosCC___Migracion.Controllers
 
         TransaccionesDatos _transaccionesDatos = new TransaccionesDatos();
         [Authorize]
+        public IActionResult frmNUEVO()
+        {
+            return View();
+        }
+
+        [Authorize]
         public IActionResult frmBAHIA()
         {
             return View();
         }
 
         [Authorize]
-        public IActionResult frmBEBES()
-        {
-            return View();
-        }
-        [Authorize]
         public IActionResult frmCOSMETICOS()
         {
             return View();
         }
+
         [Authorize]
         public IActionResult frmESTADO()
         {
             return View();
         }
+
+        [Authorize]
+        public IActionResult frmFLORESTA()
+        {
+            return View();
+        }
+
         [Authorize]
         public IActionResult frmGALENICOS()
         {
             return View();
         }
+
         [Authorize]
         public IActionResult frmGENERICOS()
         {
             return View();
         }
-        [Authorize]
-        public IActionResult frmLINEACOMERCIALTD()
-        {
-            return View();
-        }
-        [Authorize]
-        public IActionResult frmLINEACOMERCIALVM()
-        {
-            return View();
-        }
+
         [Authorize]
         public IActionResult frmMAQUILA()
         {
             return View();
         }
+
         [Authorize]
-        public IActionResult frmNATURALES()
+        public IActionResult frmCOMERCIALOTCX()
         {
             return View();
         }
+
+        [Authorize]
+        public IActionResult frmCOMERCIALRX()
+        {
+            return View();
+        }
+
         [Authorize]
         public IActionResult frmVARIOS()
         {
             return View();
         }
+
         [Authorize]
-        public IActionResult frmYUMAX()
+        public IActionResult frmGENERAL()
         {
             return View();
         }
@@ -82,7 +92,7 @@ namespace ProjectInsumosCC___Migracion.Controllers
 
         [Authorize]
         [HttpGet]
-        public IActionResult CC_ListarProductosPorCategoria_Controller(int idCategoria)
+        public IActionResult CC_ListarProductosPorCategoria_Controller(int? idCategoria = null)
         {
             try
             {
@@ -106,24 +116,52 @@ namespace ProjectInsumosCC___Migracion.Controllers
                 });
             }
         }
+
+
+        [HttpGet]
+        public IActionResult CC_ObtenerDatoProducto_Controller([FromQuery] string codigo)
+        {
+            try
+            {
+                var producto = _transaccionesDatos.CC_ObtenerDatoProducto_Dato(codigo);
+
+                if (producto is null)
+                {
+                    return NotFound(new
+                    {
+                        CodMensaje = 0,
+                        Mensaje = "No se encontró un producto con ese código."
+                    });
+                }
+
+                return Ok(new
+                {
+                    CodMensaje = 1,
+                    Mensaje = "Producto encontrado.",
+                    Datos = producto
+                });
+            }
+            catch (Exception)
+            {
+                return StatusCode(500, new
+                {
+                    CodMensaje = 0,
+                    Mensaje = "Ocurrió un error al consultar el producto."
+                });
+            }
+        }
         [Authorize]
         [HttpGet]
         public IActionResult CC_BuscarProtocolosPorProducto_Controller(string Codigo)
         {
             try
             {
-                var datos = _transaccionesDatos.CC_BuscarProtocolosPorProducto(Codigo);
+                var datos = _transaccionesDatos.CC_BuscarProtocolosPorProducto(Codigo).ToList();
 
-                // Si no hay registros, devuelve 200 OK con data vacía.
-                return Ok(new
-                {
-                    data = datos
-                });
+                return Ok(new { data = datos }); // Si no hay filas: data = []
             }
-            catch (Exception ex)
+            catch (Exception)
             {
-                // Este bloque solo se ejecuta si existe un error real
-                // de conexión, SQL o ejecución del procedimiento.
                 return StatusCode(StatusCodes.Status500InternalServerError, new
                 {
                     data = Array.Empty<ProductosModel>(),
@@ -183,30 +221,114 @@ namespace ProjectInsumosCC___Migracion.Controllers
         // =====================================================================
         // ENDPOINT DE PRUEBA PARA EL REGISTRO DE PROTOCOLOS (AJAX)
 
-        // Este endpoint NO persiste en base de datos: solo recibe los datos del
-        // formulario y confirma que el flujo AJAX funciona. Sirve como base para
-        // reemplazarlo luego por el procedimiento almacenado real de registro.
-        // =====================================================================
         [Authorize]
         [HttpPost]
-        public IActionResult CC_RegistrarProtocolo_Controller()
+        public IActionResult CC_AgregarProtocoloPortugal_Controller([FromBody]ProductosModel model)
         {
+            if (model is null)
+            {
+                return BadRequest(new
+                {
+                    CodMensaje = 0,
+                    Mensaje = "No se recibieron los datos del protocolo."
+                });
+            }
+
+            if (!ModelState.IsValid)
+            {
+                return BadRequest(new
+                {
+                    CodMensaje = 0,
+                    Mensaje = "Los datos recibidos no son válidos."
+                });
+            }
+
             try
             {
-                return Ok(new
+                ProductosModel resultado =_transaccionesDatos.CC_AgregarProtocoloPortugal_Dato(model);
+
+                return Json(new
                 {
+                    CodMensaje = resultado.CodMensaje,
+                    Mensaje = resultado.Mensaje
                 });
             }
             catch (Exception)
             {
-                return StatusCode(StatusCodes.Status500InternalServerError, new
+                return StatusCode(500, new
                 {
-                    exito = false,
-                    mensaje = "Ocurrió un error en el registro de prueba."
+                    CodMensaje = 0,
+                    Mensaje = "Ocurrió un error interno al registrar el protocolo."
                 });
             }
         }
 
+        // =====================================================================
+        // ELIMINAR PROTOCOLO (solo frmGENERAL)
+        // El procedure usp_EliminarProtocoloPortugal exige IDusuario y MotivoCambio.
+        // =====================================================================
+        [Authorize]
+        [HttpPost]
+        public IActionResult CC_EliminarProtocolo_Controller([FromBody] ProductosModel model)
+        {
+            if (model is null || model.IDproducto <= 0)
+            {
+                return BadRequest(new
+                {
+                    CodMensaje = 0,
+                    Mensaje = "No se recibió un protocolo válido."
+                });
+            }
+
+            if (string.IsNullOrWhiteSpace(model.IDusuario))
+            {
+                return BadRequest(new
+                {
+                    CodMensaje = 0,
+                    Mensaje = "El usuario es obligatorio."
+                });
+            }
+
+            if (string.IsNullOrWhiteSpace(model.MotivoCambio) || model.MotivoCambio.Trim().Length > 200)
+            {
+                return BadRequest(new
+                {
+                    CodMensaje = 0,
+                    Mensaje = "El motivo de eliminación es obligatorio (máximo 200 caracteres)."
+                });
+            }
+
+            if (!ModelState.IsValid)
+            {
+                return BadRequest(new
+                {
+                    CodMensaje = 0,
+                    Mensaje = "Los datos recibidos no son válidos."
+                });
+            }
+
+            try
+            {
+                model.IDusuario = model.IDusuario.Trim();
+                model.MotivoCambio = model.MotivoCambio.Trim();
+
+                ProductosModel resultado = _transaccionesDatos.CC_EliminarProtocolo_Dato(model);
+
+                return Json(new
+                {
+                    CodMensaje = resultado.CodMensaje,
+                    Mensaje = resultado.Mensaje
+                });
+            }
+            catch (Exception)
+            {
+                return StatusCode(500, new
+                {
+                    CodMensaje = 0,
+                    Mensaje = "Ocurrió un error interno al eliminar el protocolo."
+                });
+            }
+        }
 
     }
 }

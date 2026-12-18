@@ -3,60 +3,28 @@
   "WorkspaceRootPath": "C:\\Users\\francisco.sonco\\OneDrive - Grupo Portugal\\Escritorio\\SISTEMAS PORTUGAL\\SISTEMA PROTOCOLOS CC - MIGRACION\\ProjectProtocolosCC - Migracion\\",
   "Documents": [
     {
-      "AbsoluteMoniker": "D:0:0:{F7B376B8-A470-4CEC-BD42-3E02B4D4DF50}|ProjectProtocolosCC - Migracion.csproj|c:\\users\\francisco.sonco\\onedrive - grupo portugal\\escritorio\\sistemas portugal\\sistema protocolos cc - migracion\\projectprotocoloscc - migracion\\views\\controlcalidad\\frmyumax.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}",
-      "RelativeMoniker": "D:0:0:{F7B376B8-A470-4CEC-BD42-3E02B4D4DF50}|ProjectProtocolosCC - Migracion.csproj|solutionrelative:views\\controlcalidad\\frmyumax.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}"
-    },
-    {
-      "AbsoluteMoniker": "D:0:0:{F7B376B8-A470-4CEC-BD42-3E02B4D4DF50}|ProjectProtocolosCC - Migracion.csproj|c:\\users\\francisco.sonco\\onedrive - grupo portugal\\escritorio\\sistemas portugal\\sistema protocolos cc - migracion\\projectprotocoloscc - migracion\\views\\controlcalidad\\frmvarios.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}",
-      "RelativeMoniker": "D:0:0:{F7B376B8-A470-4CEC-BD42-3E02B4D4DF50}|ProjectProtocolosCC - Migracion.csproj|solutionrelative:views\\controlcalidad\\frmvarios.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}"
-    },
-    {
-      "AbsoluteMoniker": "D:0:0:{F7B376B8-A470-4CEC-BD42-3E02B4D4DF50}|ProjectProtocolosCC - Migracion.csproj|c:\\users\\francisco.sonco\\onedrive - grupo portugal\\escritorio\\sistemas portugal\\sistema protocolos cc - migracion\\projectprotocoloscc - migracion\\views\\controlcalidad\\frmnaturales.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}",
-      "RelativeMoniker": "D:0:0:{F7B376B8-A470-4CEC-BD42-3E02B4D4DF50}|ProjectProtocolosCC - Migracion.csproj|solutionrelative:views\\controlcalidad\\frmnaturales.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}"
-    },
-    {
-      "AbsoluteMoniker": "D:0:0:{F7B376B8-A470-4CEC-BD42-3E02B4D4DF50}|ProjectProtocolosCC - Migracion.csproj|c:\\users\\francisco.sonco\\onedrive - grupo portugal\\escritorio\\sistemas portugal\\sistema protocolos cc - migracion\\projectprotocoloscc - migracion\\views\\controlcalidad\\frmmaquila.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}",
-      "RelativeMoniker": "D:0:0:{F7B376B8-A470-4CEC-BD42-3E02B4D4DF50}|ProjectProtocolosCC - Migracion.csproj|solutionrelative:views\\controlcalidad\\frmmaquila.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}"
-    },
-    {
-      "AbsoluteMoniker": "D:0:0:{F7B376B8-A470-4CEC-BD42-3E02B4D4DF50}|ProjectProtocolosCC - Migracion.csproj|c:\\users\\francisco.sonco\\onedrive - grupo portugal\\escritorio\\sistemas portugal\\sistema protocolos cc - migracion\\projectprotocoloscc - migracion\\views\\controlcalidad\\frmlineacomercialvm.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}",
-      "RelativeMoniker": "D:0:0:{F7B376B8-A470-4CEC-BD42-3E02B4D4DF50}|ProjectProtocolosCC - Migracion.csproj|solutionrelative:views\\controlcalidad\\frmlineacomercialvm.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}"
-    },
-    {
-      "AbsoluteMoniker": "D:0:0:{F7B376B8-A470-4CEC-BD42-3E02B4D4DF50}|ProjectProtocolosCC - Migracion.csproj|c:\\users\\francisco.sonco\\onedrive - grupo portugal\\escritorio\\sistemas portugal\\sistema protocolos cc - migracion\\projectprotocoloscc - migracion\\views\\controlcalidad\\frmlineacomercialtd.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}",
-      "RelativeMoniker": "D:0:0:{F7B376B8-A470-4CEC-BD42-3E02B4D4DF50}|ProjectProtocolosCC - Migracion.csproj|solutionrelative:views\\controlcalidad\\frmlineacomercialtd.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}"
-    },
-    {
-      "AbsoluteMoniker": "D:0:0:{F7B376B8-A470-4CEC-BD42-3E02B4D4DF50}|ProjectProtocolosCC - Migracion.csproj|c:\\users\\francisco.sonco\\onedrive - grupo portugal\\escritorio\\sistemas portugal\\sistema protocolos cc - migracion\\projectprotocoloscc - migracion\\views\\controlcalidad\\frmgenericos.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}",
-      "RelativeMoniker": "D:0:0:{F7B376B8-A470-4CEC-BD42-3E02B4D4DF50}|ProjectProtocolosCC - Migracion.csproj|solutionrelative:views\\controlcalidad\\frmgenericos.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}"
-    },
-    {
-      "AbsoluteMoniker": "D:0:0:{F7B376B8-A470-4CEC-BD42-3E02B4D4DF50}|ProjectProtocolosCC - Migracion.csproj|c:\\users\\francisco.sonco\\onedrive - grupo portugal\\escritorio\\sistemas portugal\\sistema protocolos cc - migracion\\projectprotocoloscc - migracion\\views\\controlcalidad\\frmgalenicos.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}",
-      "RelativeMoniker": "D:0:0:{F7B376B8-A470-4CEC-BD42-3E02B4D4DF50}|ProjectProtocolosCC - Migracion.csproj|solutionrelative:views\\controlcalidad\\frmgalenicos.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}"
-    },
-    {
-      "AbsoluteMoniker": "D:0:0:{F7B376B8-A470-4CEC-BD42-3E02B4D4DF50}|ProjectProtocolosCC - Migracion.csproj|c:\\users\\francisco.sonco\\onedrive - grupo portugal\\escritorio\\sistemas portugal\\sistema protocolos cc - migracion\\projectprotocoloscc - migracion\\views\\controlcalidad\\frmestado.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}",
-      "RelativeMoniker": "D:0:0:{F7B376B8-A470-4CEC-BD42-3E02B4D4DF50}|ProjectProtocolosCC - Migracion.csproj|solutionrelative:views\\controlcalidad\\frmestado.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}"
-    },
-    {
-      "AbsoluteMoniker": "D:0:0:{F7B376B8-A470-4CEC-BD42-3E02B4D4DF50}|ProjectProtocolosCC - Migracion.csproj|c:\\users\\francisco.sonco\\onedrive - grupo portugal\\escritorio\\sistemas portugal\\sistema protocolos cc - migracion\\projectprotocoloscc - migracion\\views\\controlcalidad\\frmcosmeticos.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}",
-      "RelativeMoniker": "D:0:0:{F7B376B8-A470-4CEC-BD42-3E02B4D4DF50}|ProjectProtocolosCC - Migracion.csproj|solutionrelative:views\\controlcalidad\\frmcosmeticos.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}"
-    },
-    {
-      "AbsoluteMoniker": "D:0:0:{F7B376B8-A470-4CEC-BD42-3E02B4D4DF50}|ProjectProtocolosCC - Migracion.csproj|c:\\users\\francisco.sonco\\onedrive - grupo portugal\\escritorio\\sistemas portugal\\sistema protocolos cc - migracion\\projectprotocoloscc - migracion\\views\\controlcalidad\\frmbebes.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}",
-      "RelativeMoniker": "D:0:0:{F7B376B8-A470-4CEC-BD42-3E02B4D4DF50}|ProjectProtocolosCC - Migracion.csproj|solutionrelative:views\\controlcalidad\\frmbebes.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}"
+      "AbsoluteMoniker": "D:0:0:{F7B376B8-A470-4CEC-BD42-3E02B4D4DF50}|ProjectProtocolosCC - Migracion.csproj|c:\\users\\francisco.sonco\\onedrive - grupo portugal\\escritorio\\sistemas portugal\\sistema protocolos cc - migracion\\projectprotocoloscc - migracion\\views\\controlcalidad\\frmgeneral.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}",
+      "RelativeMoniker": "D:0:0:{F7B376B8-A470-4CEC-BD42-3E02B4D4DF50}|ProjectProtocolosCC - Migracion.csproj|solutionrelative:views\\controlcalidad\\frmgeneral.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}"
     },
     {
       "AbsoluteMoniker": "D:0:0:{F7B376B8-A470-4CEC-BD42-3E02B4D4DF50}|ProjectProtocolosCC - Migracion.csproj|c:\\users\\francisco.sonco\\onedrive - grupo portugal\\escritorio\\sistemas portugal\\sistema protocolos cc - migracion\\projectprotocoloscc - migracion\\views\\controlcalidad\\frmbahia.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}",
       "RelativeMoniker": "D:0:0:{F7B376B8-A470-4CEC-BD42-3E02B4D4DF50}|ProjectProtocolosCC - Migracion.csproj|solutionrelative:views\\controlcalidad\\frmbahia.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}"
     },
     {
+      "AbsoluteMoniker": "D:0:0:{F7B376B8-A470-4CEC-BD42-3E02B4D4DF50}|ProjectProtocolosCC - Migracion.csproj|c:\\users\\francisco.sonco\\onedrive - grupo portugal\\escritorio\\sistemas portugal\\sistema protocolos cc - migracion\\projectprotocoloscc - migracion\\datos\\transaccionesdatos.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{F7B376B8-A470-4CEC-BD42-3E02B4D4DF50}|ProjectProtocolosCC - Migracion.csproj|solutionrelative:datos\\transaccionesdatos.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
       "AbsoluteMoniker": "D:0:0:{F7B376B8-A470-4CEC-BD42-3E02B4D4DF50}|ProjectProtocolosCC - Migracion.csproj|c:\\users\\francisco.sonco\\onedrive - grupo portugal\\escritorio\\sistemas portugal\\sistema protocolos cc - migracion\\projectprotocoloscc - migracion\\controllers\\controlcalidadcontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
       "RelativeMoniker": "D:0:0:{F7B376B8-A470-4CEC-BD42-3E02B4D4DF50}|ProjectProtocolosCC - Migracion.csproj|solutionrelative:controllers\\controlcalidadcontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
     },
     {
-      "AbsoluteMoniker": "D:0:0:{F7B376B8-A470-4CEC-BD42-3E02B4D4DF50}|ProjectProtocolosCC - Migracion.csproj|c:\\users\\francisco.sonco\\onedrive - grupo portugal\\escritorio\\sistemas portugal\\sistema protocolos cc - migracion\\projectprotocoloscc - migracion\\datos\\transaccionesdatos.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
-      "RelativeMoniker": "D:0:0:{F7B376B8-A470-4CEC-BD42-3E02B4D4DF50}|ProjectProtocolosCC - Migracion.csproj|solutionrelative:datos\\transaccionesdatos.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+      "AbsoluteMoniker": "D:0:0:{F7B376B8-A470-4CEC-BD42-3E02B4D4DF50}|ProjectProtocolosCC - Migracion.csproj|c:\\users\\francisco.sonco\\onedrive - grupo portugal\\escritorio\\sistemas portugal\\sistema protocolos cc - migracion\\projectprotocoloscc - migracion\\models\\productosmodel.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{F7B376B8-A470-4CEC-BD42-3E02B4D4DF50}|ProjectProtocolosCC - Migracion.csproj|solutionrelative:models\\productosmodel.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{F7B376B8-A470-4CEC-BD42-3E02B4D4DF50}|ProjectProtocolosCC - Migracion.csproj|c:\\users\\francisco.sonco\\onedrive - grupo portugal\\escritorio\\sistemas portugal\\sistema protocolos cc - migracion\\projectprotocoloscc - migracion\\views\\shared\\_layout.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}",
+      "RelativeMoniker": "D:0:0:{F7B376B8-A470-4CEC-BD42-3E02B4D4DF50}|ProjectProtocolosCC - Migracion.csproj|solutionrelative:views\\shared\\_layout.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}"
     }
   ],
   "DocumentGroupContainers": [
@@ -65,9 +33,22 @@
       "VerticalTabListWidth": 256,
       "DocumentGroups": [
         {
-          "DockedWidth": 200,
-          "SelectedChildIndex": 3,
+          "DockedWidth": 287,
+          "SelectedChildIndex": 4,
           "Children": [
+            {
+              "$type": "Document",
+              "DocumentIndex": 1,
+              "Title": "frmBAHIA.cshtml",
+              "DocumentMoniker": "C:\\Users\\francisco.sonco\\OneDrive - Grupo Portugal\\Escritorio\\SISTEMAS PORTUGAL\\SISTEMA PROTOCOLOS CC - MIGRACION\\ProjectProtocolosCC - Migracion\\Views\\ControlCalidad\\frmBAHIA.cshtml",
+              "RelativeDocumentMoniker": "Views\\ControlCalidad\\frmBAHIA.cshtml",
+              "ToolTip": "C:\\Users\\francisco.sonco\\OneDrive - Grupo Portugal\\Escritorio\\SISTEMAS PORTUGAL\\SISTEMA PROTOCOLOS CC - MIGRACION\\ProjectProtocolosCC - Migracion\\Views\\ControlCalidad\\frmBAHIA.cshtml",
+              "RelativeToolTip": "Views\\ControlCalidad\\frmBAHIA.cshtml",
+              "ViewState": "AgIAAO8EAAAAAAAAAAAAAA8AAAA2AAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000759|",
+              "WhenOpened": "2026-12-17T21:09:05.778Z",
+              "EditorCaption": ""
+            },
             {
               "$type": "Bookmark",
               "Name": "ST:0:0:{1c4feeaa-4718-4aa9-859d-94ce25d182ba}"
@@ -83,183 +64,67 @@
             {
               "$type": "Document",
               "DocumentIndex": 0,
-              "Title": "frmYUMAX.cshtml",
-              "DocumentMoniker": "C:\\Users\\francisco.sonco\\OneDrive - Grupo Portugal\\Escritorio\\SISTEMAS PORTUGAL\\SISTEMA PROTOCOLOS CC - MIGRACION\\ProjectProtocolosCC - Migracion\\Views\\ControlCalidad\\frmYUMAX.cshtml",
-              "RelativeDocumentMoniker": "Views\\ControlCalidad\\frmYUMAX.cshtml",
-              "ToolTip": "C:\\Users\\francisco.sonco\\OneDrive - Grupo Portugal\\Escritorio\\SISTEMAS PORTUGAL\\SISTEMA PROTOCOLOS CC - MIGRACION\\ProjectProtocolosCC - Migracion\\Views\\ControlCalidad\\frmYUMAX.cshtml",
-              "RelativeToolTip": "Views\\ControlCalidad\\frmYUMAX.cshtml",
-              "ViewState": "AgIAAD0CAAAAAAAAAAAAAEwCAAAtAAAAAAAAAA==",
+              "Title": "frmGENERAL.cshtml",
+              "DocumentMoniker": "C:\\Users\\francisco.sonco\\OneDrive - Grupo Portugal\\Escritorio\\SISTEMAS PORTUGAL\\SISTEMA PROTOCOLOS CC - MIGRACION\\ProjectProtocolosCC - Migracion\\Views\\ControlCalidad\\frmGENERAL.cshtml",
+              "RelativeDocumentMoniker": "Views\\ControlCalidad\\frmGENERAL.cshtml",
+              "ToolTip": "C:\\Users\\francisco.sonco\\OneDrive - Grupo Portugal\\Escritorio\\SISTEMAS PORTUGAL\\SISTEMA PROTOCOLOS CC - MIGRACION\\ProjectProtocolosCC - Migracion\\Views\\ControlCalidad\\frmGENERAL.cshtml",
+              "RelativeToolTip": "Views\\ControlCalidad\\frmGENERAL.cshtml",
+              "ViewState": "AgIAAIEBAAAAAAAAAAAAAJkBAAAdAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000759|",
-              "WhenOpened": "2026-12-04T20:52:54.605Z",
-              "EditorCaption": ""
-            },
-            {
-              "$type": "Document",
-              "DocumentIndex": 1,
-              "Title": "frmVARIOS.cshtml",
-              "DocumentMoniker": "C:\\Users\\francisco.sonco\\OneDrive - Grupo Portugal\\Escritorio\\SISTEMAS PORTUGAL\\SISTEMA PROTOCOLOS CC - MIGRACION\\ProjectProtocolosCC - Migracion\\Views\\ControlCalidad\\frmVARIOS.cshtml",
-              "RelativeDocumentMoniker": "Views\\ControlCalidad\\frmVARIOS.cshtml",
-              "ToolTip": "C:\\Users\\francisco.sonco\\OneDrive - Grupo Portugal\\Escritorio\\SISTEMAS PORTUGAL\\SISTEMA PROTOCOLOS CC - MIGRACION\\ProjectProtocolosCC - Migracion\\Views\\ControlCalidad\\frmVARIOS.cshtml",
-              "RelativeToolTip": "Views\\ControlCalidad\\frmVARIOS.cshtml",
-              "ViewState": "AgIAAAUCAAAAAAAAAAAswC8CAAALAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000759|",
-              "WhenOpened": "2026-12-04T20:52:39.965Z",
-              "EditorCaption": ""
-            },
-            {
-              "$type": "Document",
-              "DocumentIndex": 2,
-              "Title": "frmNATURALES.cshtml",
-              "DocumentMoniker": "C:\\Users\\francisco.sonco\\OneDrive - Grupo Portugal\\Escritorio\\SISTEMAS PORTUGAL\\SISTEMA PROTOCOLOS CC - MIGRACION\\ProjectProtocolosCC - Migracion\\Views\\ControlCalidad\\frmNATURALES.cshtml",
-              "RelativeDocumentMoniker": "Views\\ControlCalidad\\frmNATURALES.cshtml",
-              "ToolTip": "C:\\Users\\francisco.sonco\\OneDrive - Grupo Portugal\\Escritorio\\SISTEMAS PORTUGAL\\SISTEMA PROTOCOLOS CC - MIGRACION\\ProjectProtocolosCC - Migracion\\Views\\ControlCalidad\\frmNATURALES.cshtml",
-              "RelativeToolTip": "Views\\ControlCalidad\\frmNATURALES.cshtml",
-              "ViewState": "AgIAAP4BAAAAAAAAAAAAADACAAALAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000759|",
-              "WhenOpened": "2026-12-04T20:52:20.88Z",
+              "WhenOpened": "2026-12-17T18:59:57.635Z",
               "EditorCaption": ""
             },
             {
               "$type": "Document",
               "DocumentIndex": 3,
-              "Title": "frmMAQUILA.cshtml",
-              "DocumentMoniker": "C:\\Users\\francisco.sonco\\OneDrive - Grupo Portugal\\Escritorio\\SISTEMAS PORTUGAL\\SISTEMA PROTOCOLOS CC - MIGRACION\\ProjectProtocolosCC - Migracion\\Views\\ControlCalidad\\frmMAQUILA.cshtml",
-              "RelativeDocumentMoniker": "Views\\ControlCalidad\\frmMAQUILA.cshtml",
-              "ToolTip": "C:\\Users\\francisco.sonco\\OneDrive - Grupo Portugal\\Escritorio\\SISTEMAS PORTUGAL\\SISTEMA PROTOCOLOS CC - MIGRACION\\ProjectProtocolosCC - Migracion\\Views\\ControlCalidad\\frmMAQUILA.cshtml",
-              "RelativeToolTip": "Views\\ControlCalidad\\frmMAQUILA.cshtml",
-              "ViewState": "AgIAAAcCAAAAAAAAAAAswDECAAALAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000759|",
-              "WhenOpened": "2026-12-04T20:52:07.77Z",
-              "EditorCaption": ""
-            },
-            {
-              "$type": "Document",
-              "DocumentIndex": 4,
-              "Title": "frmLINEACOMERCIALVM.cshtml",
-              "DocumentMoniker": "C:\\Users\\francisco.sonco\\OneDrive - Grupo Portugal\\Escritorio\\SISTEMAS PORTUGAL\\SISTEMA PROTOCOLOS CC - MIGRACION\\ProjectProtocolosCC - Migracion\\Views\\ControlCalidad\\frmLINEACOMERCIALVM.cshtml",
-              "RelativeDocumentMoniker": "Views\\ControlCalidad\\frmLINEACOMERCIALVM.cshtml",
-              "ToolTip": "C:\\Users\\francisco.sonco\\OneDrive - Grupo Portugal\\Escritorio\\SISTEMAS PORTUGAL\\SISTEMA PROTOCOLOS CC - MIGRACION\\ProjectProtocolosCC - Migracion\\Views\\ControlCalidad\\frmLINEACOMERCIALVM.cshtml",
-              "RelativeToolTip": "Views\\ControlCalidad\\frmLINEACOMERCIALVM.cshtml",
-              "ViewState": "AgIAAAcCAAAAAAAAAAAAABcCAAAAAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000759|",
-              "WhenOpened": "2026-12-04T20:51:34.165Z",
-              "EditorCaption": ""
-            },
-            {
-              "$type": "Document",
-              "DocumentIndex": 5,
-              "Title": "frmLINEACOMERCIALTD.cshtml",
-              "DocumentMoniker": "C:\\Users\\francisco.sonco\\OneDrive - Grupo Portugal\\Escritorio\\SISTEMAS PORTUGAL\\SISTEMA PROTOCOLOS CC - MIGRACION\\ProjectProtocolosCC - Migracion\\Views\\ControlCalidad\\frmLINEACOMERCIALTD.cshtml",
-              "RelativeDocumentMoniker": "Views\\ControlCalidad\\frmLINEACOMERCIALTD.cshtml",
-              "ToolTip": "C:\\Users\\francisco.sonco\\OneDrive - Grupo Portugal\\Escritorio\\SISTEMAS PORTUGAL\\SISTEMA PROTOCOLOS CC - MIGRACION\\ProjectProtocolosCC - Migracion\\Views\\ControlCalidad\\frmLINEACOMERCIALTD.cshtml",
-              "RelativeToolTip": "Views\\ControlCalidad\\frmLINEACOMERCIALTD.cshtml",
-              "ViewState": "AgIAABECAAAAAAAAAAAswC8CAAALAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000759|",
-              "WhenOpened": "2026-12-04T20:50:53.354Z",
-              "EditorCaption": ""
-            },
-            {
-              "$type": "Document",
-              "DocumentIndex": 6,
-              "Title": "frmGENERICOS.cshtml",
-              "DocumentMoniker": "C:\\Users\\francisco.sonco\\OneDrive - Grupo Portugal\\Escritorio\\SISTEMAS PORTUGAL\\SISTEMA PROTOCOLOS CC - MIGRACION\\ProjectProtocolosCC - Migracion\\Views\\ControlCalidad\\frmGENERICOS.cshtml",
-              "RelativeDocumentMoniker": "Views\\ControlCalidad\\frmGENERICOS.cshtml",
-              "ToolTip": "C:\\Users\\francisco.sonco\\OneDrive - Grupo Portugal\\Escritorio\\SISTEMAS PORTUGAL\\SISTEMA PROTOCOLOS CC - MIGRACION\\ProjectProtocolosCC - Migracion\\Views\\ControlCalidad\\frmGENERICOS.cshtml",
-              "RelativeToolTip": "Views\\ControlCalidad\\frmGENERICOS.cshtml",
-              "ViewState": "AgIAAAQCAAAAAAAAAAAswC4CAAALAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000759|",
-              "WhenOpened": "2026-12-04T16:01:19.687Z",
-              "EditorCaption": ""
-            },
-            {
-              "$type": "Document",
-              "DocumentIndex": 7,
-              "Title": "frmGALENICOS.cshtml",
-              "DocumentMoniker": "C:\\Users\\francisco.sonco\\OneDrive - Grupo Portugal\\Escritorio\\SISTEMAS PORTUGAL\\SISTEMA PROTOCOLOS CC - MIGRACION\\ProjectProtocolosCC - Migracion\\Views\\ControlCalidad\\frmGALENICOS.cshtml",
-              "RelativeDocumentMoniker": "Views\\ControlCalidad\\frmGALENICOS.cshtml",
-              "ToolTip": "C:\\Users\\francisco.sonco\\OneDrive - Grupo Portugal\\Escritorio\\SISTEMAS PORTUGAL\\SISTEMA PROTOCOLOS CC - MIGRACION\\ProjectProtocolosCC - Migracion\\Views\\ControlCalidad\\frmGALENICOS.cshtml",
-              "RelativeToolTip": "Views\\ControlCalidad\\frmGALENICOS.cshtml",
-              "ViewState": "AgIAAAQCAAAAAAAAAAAswC4CAAALAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000759|",
-              "WhenOpened": "2026-12-04T20:50:13.722Z",
-              "EditorCaption": ""
-            },
-            {
-              "$type": "Document",
-              "DocumentIndex": 8,
-              "Title": "frmESTADO.cshtml",
-              "DocumentMoniker": "C:\\Users\\francisco.sonco\\OneDrive - Grupo Portugal\\Escritorio\\SISTEMAS PORTUGAL\\SISTEMA PROTOCOLOS CC - MIGRACION\\ProjectProtocolosCC - Migracion\\Views\\ControlCalidad\\frmESTADO.cshtml",
-              "RelativeDocumentMoniker": "Views\\ControlCalidad\\frmESTADO.cshtml",
-              "ToolTip": "C:\\Users\\francisco.sonco\\OneDrive - Grupo Portugal\\Escritorio\\SISTEMAS PORTUGAL\\SISTEMA PROTOCOLOS CC - MIGRACION\\ProjectProtocolosCC - Migracion\\Views\\ControlCalidad\\frmESTADO.cshtml",
-              "RelativeToolTip": "Views\\ControlCalidad\\frmESTADO.cshtml",
-              "ViewState": "AgIAAAoCAAAAAAAAAAAswBcCAAAZAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000759|",
-              "WhenOpened": "2026-12-04T20:49:57.315Z",
-              "EditorCaption": ""
-            },
-            {
-              "$type": "Document",
-              "DocumentIndex": 9,
-              "Title": "frmCOSMETICOS.cshtml",
-              "DocumentMoniker": "C:\\Users\\francisco.sonco\\OneDrive - Grupo Portugal\\Escritorio\\SISTEMAS PORTUGAL\\SISTEMA PROTOCOLOS CC - MIGRACION\\ProjectProtocolosCC - Migracion\\Views\\ControlCalidad\\frmCOSMETICOS.cshtml",
-              "RelativeDocumentMoniker": "Views\\ControlCalidad\\frmCOSMETICOS.cshtml",
-              "ToolTip": "C:\\Users\\francisco.sonco\\OneDrive - Grupo Portugal\\Escritorio\\SISTEMAS PORTUGAL\\SISTEMA PROTOCOLOS CC - MIGRACION\\ProjectProtocolosCC - Migracion\\Views\\ControlCalidad\\frmCOSMETICOS.cshtml",
-              "RelativeToolTip": "Views\\ControlCalidad\\frmCOSMETICOS.cshtml",
-              "ViewState": "AgIAAAsCAAAAAAAAAAAcwCwCAAALAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000759|",
-              "WhenOpened": "2026-12-04T20:49:35.85Z",
-              "EditorCaption": ""
-            },
-            {
-              "$type": "Document",
-              "DocumentIndex": 10,
-              "Title": "frmBEBES.cshtml",
-              "DocumentMoniker": "C:\\Users\\francisco.sonco\\OneDrive - Grupo Portugal\\Escritorio\\SISTEMAS PORTUGAL\\SISTEMA PROTOCOLOS CC - MIGRACION\\ProjectProtocolosCC - Migracion\\Views\\ControlCalidad\\frmBEBES.cshtml",
-              "RelativeDocumentMoniker": "Views\\ControlCalidad\\frmBEBES.cshtml",
-              "ToolTip": "C:\\Users\\francisco.sonco\\OneDrive - Grupo Portugal\\Escritorio\\SISTEMAS PORTUGAL\\SISTEMA PROTOCOLOS CC - MIGRACION\\ProjectProtocolosCC - Migracion\\Views\\ControlCalidad\\frmBEBES.cshtml",
-              "RelativeToolTip": "Views\\ControlCalidad\\frmBEBES.cshtml",
-              "ViewState": "AgIAAAcCAAAAAAAAAAAAABMCAAAlAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000759|",
-              "WhenOpened": "2026-12-04T20:48:56.628Z",
-              "EditorCaption": ""
-            },
-            {
-              "$type": "Document",
-              "DocumentIndex": 12,
               "Title": "ControlCalidadController.cs",
               "DocumentMoniker": "C:\\Users\\francisco.sonco\\OneDrive - Grupo Portugal\\Escritorio\\SISTEMAS PORTUGAL\\SISTEMA PROTOCOLOS CC - MIGRACION\\ProjectProtocolosCC - Migracion\\Controllers\\ControlCalidadController.cs",
               "RelativeDocumentMoniker": "Controllers\\ControlCalidadController.cs",
               "ToolTip": "C:\\Users\\francisco.sonco\\OneDrive - Grupo Portugal\\Escritorio\\SISTEMAS PORTUGAL\\SISTEMA PROTOCOLOS CC - MIGRACION\\ProjectProtocolosCC - Migracion\\Controllers\\ControlCalidadController.cs",
               "RelativeToolTip": "Controllers\\ControlCalidadController.cs",
-              "ViewState": "AgIAAAAAAAAAAAAAAAAAAMsAAAAiAAAAAAAAAA==",
+              "ViewState": "AgIAAGQAAAAAAAAAAAAgwHkAAAA+AAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-12-04T16:01:37.47Z",
+              "WhenOpened": "2026-12-17T15:22:43.142Z",
               "EditorCaption": ""
             },
             {
               "$type": "Document",
-              "DocumentIndex": 11,
-              "Title": "frmBAHIA.cshtml",
-              "DocumentMoniker": "C:\\Users\\francisco.sonco\\OneDrive - Grupo Portugal\\Escritorio\\SISTEMAS PORTUGAL\\SISTEMA PROTOCOLOS CC - MIGRACION\\ProjectProtocolosCC - Migracion\\Views\\ControlCalidad\\frmBAHIA.cshtml",
-              "RelativeDocumentMoniker": "Views\\ControlCalidad\\frmBAHIA.cshtml",
-              "ToolTip": "C:\\Users\\francisco.sonco\\OneDrive - Grupo Portugal\\Escritorio\\SISTEMAS PORTUGAL\\SISTEMA PROTOCOLOS CC - MIGRACION\\ProjectProtocolosCC - Migracion\\Views\\ControlCalidad\\frmBAHIA.cshtml",
-              "RelativeToolTip": "Views\\ControlCalidad\\frmBAHIA.cshtml",
-              "ViewState": "AgIAAAYCAAAAAAAAAAAcwAgCAAAAAAAAAAAAAA==",
+              "DocumentIndex": 5,
+              "Title": "_Layout.cshtml",
+              "DocumentMoniker": "C:\\Users\\francisco.sonco\\OneDrive - Grupo Portugal\\Escritorio\\SISTEMAS PORTUGAL\\SISTEMA PROTOCOLOS CC - MIGRACION\\ProjectProtocolosCC - Migracion\\Views\\Shared\\_Layout.cshtml",
+              "RelativeDocumentMoniker": "Views\\Shared\\_Layout.cshtml",
+              "ToolTip": "C:\\Users\\francisco.sonco\\OneDrive - Grupo Portugal\\Escritorio\\SISTEMAS PORTUGAL\\SISTEMA PROTOCOLOS CC - MIGRACION\\ProjectProtocolosCC - Migracion\\Views\\Shared\\_Layout.cshtml",
+              "RelativeToolTip": "Views\\Shared\\_Layout.cshtml",
+              "ViewState": "AgIAAPYAAAAAAAAAAAAAAAABAAAxAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000759|",
-              "WhenOpened": "2026-10-29T20:46:36.378Z",
+              "WhenOpened": "2026-12-16T20:24:50.288Z",
               "EditorCaption": ""
             },
             {
               "$type": "Document",
-              "DocumentIndex": 13,
+              "DocumentIndex": 4,
+              "Title": "ProductosModel.cs",
+              "DocumentMoniker": "C:\\Users\\francisco.sonco\\OneDrive - Grupo Portugal\\Escritorio\\SISTEMAS PORTUGAL\\SISTEMA PROTOCOLOS CC - MIGRACION\\ProjectProtocolosCC - Migracion\\Models\\ProductosModel.cs",
+              "RelativeDocumentMoniker": "Models\\ProductosModel.cs",
+              "ToolTip": "C:\\Users\\francisco.sonco\\OneDrive - Grupo Portugal\\Escritorio\\SISTEMAS PORTUGAL\\SISTEMA PROTOCOLOS CC - MIGRACION\\ProjectProtocolosCC - Migracion\\Models\\ProductosModel.cs",
+              "RelativeToolTip": "Models\\ProductosModel.cs",
+              "ViewState": "AgIAAAEAAAAAAAAAAAAtwAcAAAAeAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-12-17T15:39:00.294Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 2,
               "Title": "TransaccionesDatos.cs",
               "DocumentMoniker": "C:\\Users\\francisco.sonco\\OneDrive - Grupo Portugal\\Escritorio\\SISTEMAS PORTUGAL\\SISTEMA PROTOCOLOS CC - MIGRACION\\ProjectProtocolosCC - Migracion\\Datos\\TransaccionesDatos.cs",
               "RelativeDocumentMoniker": "Datos\\TransaccionesDatos.cs",
               "ToolTip": "C:\\Users\\francisco.sonco\\OneDrive - Grupo Portugal\\Escritorio\\SISTEMAS PORTUGAL\\SISTEMA PROTOCOLOS CC - MIGRACION\\ProjectProtocolosCC - Migracion\\Datos\\TransaccionesDatos.cs",
               "RelativeToolTip": "Datos\\TransaccionesDatos.cs",
-              "ViewState": "AgIAAOUAAAAAAAAAAAAewP0AAABSAAAAAAAAAA==",
+              "ViewState": "AgIAAKEAAAAAAAAAAAAYwLQAAAAcAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-10-27T19:08:42.804Z"
+              "WhenOpened": "2026-12-17T13:43:45.285Z",
+              "EditorCaption": ""
             }
           ]
         }

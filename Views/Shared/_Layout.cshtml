@@ -102,12 +102,20 @@
                                 </a>
                                 <!-- NIVEL 2 -->
                                 <ul class="nav-group-items list-unstyled nav-group-level3" style="padding-left: 1.5rem;">
+                                    @if (HasFuncionalidad(255))
+                                    {
+                                        <li class="nav-item">
+                                            <a class="nav-link" asp-action="frmGENERAL" asp-controller="ControlCalidad">
+                                                <i class="bi bi-grid nav-icon"></i>GENERAL
+                                            </a>
+                                        </li>
+                                    }
 
                                     @if (HasFuncionalidad(304))
                                     {
                                         <li class="nav-item">
-                                            <a class="nav-link" asp-action="frmBAHIA" asp-controller="ControlCalidad">
-                                                <i class="bi bi-droplet-half nav-icon"></i>BAHIA
+                                            <a class="nav-link" asp-action="frmNUEVO" asp-controller="ControlCalidad">
+                                                <i class="bi bi-plus-square nav-icon"></i>NUEVO
                                             </a>
                                         </li>
                                     }
@@ -115,8 +123,8 @@
                                     @if (HasFuncionalidad(305))
                                     {
                                         <li class="nav-item">
-                                            <a class="nav-link" asp-action="frmBEBES" asp-controller="ControlCalidad">
-                                                <i class="bi bi-balloon-heart nav-icon"></i>BEBES
+                                            <a class="nav-link" asp-action="frmBAHIA" asp-controller="ControlCalidad">
+                                                <i class="bi bi-droplet-half nav-icon"></i>BAHIA
                                             </a>
                                         </li>
                                     }
@@ -139,6 +147,15 @@
                                         </li>
                                     }
 
+                                    @if (HasFuncionalidad(253))
+                                    {
+                                        <li class="nav-item">
+                                            <a class="nav-link" asp-action="frmFLORESTA" asp-controller="ControlCalidad">
+                                                <i class="bi bi-leaf nav-icon"></i>FLORESTA
+                                            </a>
+                                        </li>
+                                    }
+
                                     @if (HasFuncionalidad(248))
                                     {
                                         <li class="nav-item">
@@ -147,6 +164,7 @@
                                             </a>
                                         </li>
                                     }
+
                                     @if (HasFuncionalidad(249))
                                     {
                                         <li class="nav-item">
@@ -155,22 +173,7 @@
                                             </a>
                                         </li>
                                     }
-                                    @if (HasFuncionalidad(250))
-                                    {
-                                        <li class="nav-item">
-                                            <a class="nav-link" asp-action="frmLINEACOMERCIALTD" asp-controller="ControlCalidad">
-                                                <i class="bi bi-briefcase nav-icon"></i>LINEA COMERCIAL TD
-                                            </a>
-                                        </li>
-                                    }
-                                    @if (HasFuncionalidad(251))
-                                    {
-                                        <li class="nav-item">
-                                            <a class="nav-link" asp-action="frmLINEACOMERCIALVM" asp-controller="ControlCalidad">
-                                                <i class="bi bi-shop nav-icon"></i>LINEA COMERCIAL VM
-                                            </a>
-                                        </li>
-                                    }
+
                                     @if (HasFuncionalidad(252))
                                     {
                                         <li class="nav-item">
@@ -179,14 +182,25 @@
                                             </a>
                                         </li>
                                     }
-                                    @if (HasFuncionalidad(253))
+
+                                    @if (HasFuncionalidad(250))
                                     {
                                         <li class="nav-item">
-                                            <a class="nav-link" asp-action="frmNATURALES" asp-controller="ControlCalidad">
-                                                <i class="bi bi-flower1 nav-icon"></i>NATURALES
+                                            <a class="nav-link" asp-action="frmCOMERCIALOTCX" asp-controller="ControlCalidad">
+                                                <i class="bi bi-capsule nav-icon"></i>COMERCIAL OTCX
                                             </a>
                                         </li>
                                     }
+
+                                    @if (HasFuncionalidad(251))
+                                    {
+                                        <li class="nav-item">
+                                            <a class="nav-link" asp-action="frmCOMERCIALRX" asp-controller="ControlCalidad">
+                                                <i class="bi bi-prescription nav-icon"></i>COMERCIAL RX
+                                            </a>
+                                        </li>
+                                    }
+
                                     @if (HasFuncionalidad(254))
                                     {
                                         <li class="nav-item">
@@ -195,14 +209,8 @@
                                             </a>
                                         </li>
                                     }
-                                    @if (HasFuncionalidad(255))
-                                    {
-                                        <li class="nav-item">
-                                            <a class="nav-link" asp-action="frmYUMAX" asp-controller="ControlCalidad">
-                                                <i class="bi bi-gem nav-icon"></i>YUMAX
-                                            </a>
-                                        </li>
-                                    }
+
+
 
                                 </ul>
                             </li>

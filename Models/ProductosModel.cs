@@ -22,9 +22,17 @@
         public string? Ruta { get; set; }
         public string? Archivo { get; set; }
         public string? Codigo { get; set; }
-        public int? IDcategoria { get; set; }
+        public string? CodigoProd { get; set; }
+        public string? IDcategoria { get; set; }
         public string? DescCategoria { get; set; }
         public string? Producto { get; set; }
+        public string? Descripcion { get; set; }
+
+        // Campos nuevos del formulario "Cargar protocolo".
+        // Pais: país elegido en el combo cboPais (obligatorio, uno solo).
+        // Observaciones: texto opcional escrito por el usuario.
+        public string? Pais { get; set; }
+        public string? Observaciones { get; set; }
 
         public byte[]? PDF { get; set; }
 
