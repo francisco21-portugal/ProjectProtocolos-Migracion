@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "dgSpecHash": "vXIuLeQZHNU=",
+  "dgSpecHash": "YyMWu9wEGUk=",
   "success": true,
   "projectFilePath": "C:\\Users\\francisco.sonco\\OneDrive - Grupo Portugal\\Escritorio\\SISTEMAS PORTUGAL\\SISTEMA PROTOCOLOS CC - MIGRACION\\ProjectProtocolosCC - Migracion\\ProjectProtocolosCC - Migracion.csproj",
   "expectedPackageFiles": [
@@ -42,11 +42,7 @@
     "C:\\Users\\francisco.sonco\\.nuget\\packages\\system.security.cryptography.protecteddata\\8.0.0\\system.security.cryptography.protecteddata.8.0.0.nupkg.sha512",
     "C:\\Users\\francisco.sonco\\.nuget\\packages\\system.text.encoding.codepages\\4.5.1\\system.text.encoding.codepages.4.5.1.nupkg.sha512",
     "C:\\Users\\francisco.sonco\\.nuget\\packages\\system.threading.ratelimiting\\8.0.0\\system.threading.ratelimiting.8.0.0.nupkg.sha512",
-    "C:\\Users\\francisco.sonco\\.nuget\\packages\\system.threading.tasks.extensions\\4.5.4\\system.threading.tasks.extensions.4.5.4.nupkg.sha512",
-    "C:\\Users\\francisco.sonco\\.nuget\\packages\\microsoft.netcore.app.ref\\8.0.30\\microsoft.netcore.app.ref.8.0.30.nupkg.sha512",
-    "C:\\Users\\francisco.sonco\\.nuget\\packages\\microsoft.windowsdesktop.app.ref\\8.0.30\\microsoft.windowsdesktop.app.ref.8.0.30.nupkg.sha512",
-    "C:\\Users\\francisco.sonco\\.nuget\\packages\\microsoft.aspnetcore.app.ref\\8.0.30\\microsoft.aspnetcore.app.ref.8.0.30.nupkg.sha512",
-    "C:\\Users\\francisco.sonco\\.nuget\\packages\\microsoft.netcore.app.host.win-x64\\8.0.30\\microsoft.netcore.app.host.win-x64.8.0.30.nupkg.sha512"
+    "C:\\Users\\francisco.sonco\\.nuget\\packages\\system.threading.tasks.extensions\\4.5.4\\system.threading.tasks.extensions.4.5.4.nupkg.sha512"
   ],
   "logs": []
 }

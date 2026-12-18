@@ -279,7 +279,7 @@ namespace ProjectInsumosCC___Migracion.Datos
                 int xIDproducto = rd.GetOrdinal("IDproducto");
                 int xRuta = rd.GetOrdinal("Ruta");
                 int xArchivo = rd.GetOrdinal("Archivo");
-                int xCodigo = rd.GetOrdinal("Codigo");
+                int xCodigo = rd.GetOrdinal("CodigoProd");
                 int xProducto = rd.GetOrdinal("Producto");
                 int xLote = rd.GetOrdinal("Lote");
                 int xidCategoria = rd.GetOrdinal("IdCategoria");

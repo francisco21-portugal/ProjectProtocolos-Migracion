@@ -6,6 +6,8 @@ using PROJECT_INSUMOS.Datos;
 using PROJECT_INSUMOS.Models;
 using ProjectInsumosCC___Migracion.Datos;
 using ProjectInsumosCC___Migracion.Models;
+using System.IO;
+using System.Linq;
 
 namespace ProjectInsumosCC___Migracion.Controllers
 {
@@ -178,8 +180,7 @@ namespace ProjectInsumosCC___Migracion.Controllers
             {
                 var registros = _transaccionesDatos.CC_ConsultarLoteProtocolo(lote).ToList();
 
-                var respuestaSinRegistros = registros.FirstOrDefault(registro =>
-                    registro.CodMensaje == "0");
+                var respuestaSinRegistros = registros.FirstOrDefault(registro => registro.CodMensaje == "0");
 
                 if (respuestaSinRegistros != null)
                 {
@@ -326,6 +327,62 @@ namespace ProjectInsumosCC___Migracion.Controllers
                 {
                     CodMensaje = 0,
                     Mensaje = "Ocurrió un error interno al eliminar el protocolo."
+                });
+            }
+        }
+
+        [Authorize]
+        [HttpPost]
+        public IActionResult ListarPdf(string ruta)
+        {
+            try
+            {
+                if (string.IsNullOrWhiteSpace(ruta))
+                {
+                    return Json(new
+                    {
+                        success = false,
+                        mensaje = "Debe ingresar una ruta."
+                    });
+                }
+
+                // Validar que la carpeta exista
+                if (!Directory.Exists(ruta))
+                {
+                    return Json(new
+                    {
+                        success = false,
+                        mensaje = "La carpeta indicada no existe o no es accesible."
+                    });
+                }
+
+                // Buscar todos los archivos PDF
+                var archivos = Directory.GetFiles(
+                    ruta,
+                    "*.pdf",
+                    SearchOption.TopDirectoryOnly
+                );
+
+                var resultado = archivos.Select((archivo, index) => new
+                {
+                    idArchivo = index + 1,
+                    nombre = Path.GetFileName(archivo),
+                    ruta = archivo
+                }).ToList();
+
+                return Json(new
+                {
+                    success = true,
+                    mensaje = $"{resultado.Count} documentos encontrados.",
+                    archivos = resultado
+                });
+            }
+            catch (Exception ex)
+            {
+                return Json(new
+                {
+                    success = false,
+                    mensaje = ex.Message
                 });
             }
         }
