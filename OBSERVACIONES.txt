@@ -1,8 +1,0 @@
-el lote se puede repetir con el mismo producto 
-	pero agregar 2 columnas mas 
-		observaciones 
-		PaisDestino peru chile ecuador bolivia guatemala paraguay 
-	 		si el nombre del pdf al final no dice peru que por defecto sea peru si tiene un pais  al  final del nombre protocolo ingresar a ese pais 
-	 		
-	 	se puede ingresar mismo lote al producto pero ese lote no debe existir en otro productos
-		
