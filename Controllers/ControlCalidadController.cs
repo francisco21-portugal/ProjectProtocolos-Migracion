@@ -86,6 +86,7 @@ namespace ProjectInsumosCC___Migracion.Controllers
         {
             return View();
         }
+        [Authorize]
 
         public IActionResult frmLOTE() 
         {
@@ -119,6 +120,7 @@ namespace ProjectInsumosCC___Migracion.Controllers
             }
         }
 
+        [Authorize]
 
         [HttpGet]
         public IActionResult CC_ObtenerDatoProducto_Controller([FromQuery] string codigo)
@@ -207,6 +209,7 @@ namespace ProjectInsumosCC___Migracion.Controllers
                 });
             }
         }
+        [Authorize]
 
         [HttpGet]
         public async Task<IActionResult> VerPDF_Controller(long IDproducto)
@@ -330,7 +333,7 @@ namespace ProjectInsumosCC___Migracion.Controllers
                 });
             }
         }
-
+        
         [Authorize]
         [HttpPost]
         public IActionResult ListarPdf(string ruta)

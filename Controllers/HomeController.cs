@@ -37,9 +37,9 @@ namespace PROJECT_INSUMOS.Controllers
         // Código con el que la API identifica esta aplicación.
         private const string ApiCodAplicacion = "PROTCC";
 
-        // Tiempo de vida de la sesión: 4 horas. Luego de ese tiempo el usuario
+        // Tiempo de vida de la sesión: 8 horas. Luego de ese tiempo el usuario
         // debe volver a logearse para obtener un token nuevo.
-        private const int HorasSesion = 1;
+        private const int HorasSesion = 8;
 
         // Datos auxiliares que siguen usándose en otras pantallas del sistema
         // (gestión de usuarios, indicadores, etc.) contra la base de datos local.

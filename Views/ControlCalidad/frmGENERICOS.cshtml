@@ -63,15 +63,6 @@
                 ufn_LimpiarFiltrosProductos();
             });
 
-            // --- FILTRO POR CATEGORÍA ---
-            // Al cambiar la categoría se recarga la lista con el CodFamilia
-            // elegido y además se filtra la columna "Categoría" en el cliente.
-            $('#filtroCategoria').on('change', function () {
-                CodFamilia = parseInt($(this).val(), 10) || 106;
-                ufn_RedibujarTabla('tblMovimientos');
-                ufn_TablaCargarProductos();
-            });
-
             // --- Modal: LISTA DE PROTOCOLOS ---
             // El segundo filtro busca por LOTE (antes buscaba por producto).
             $('#filtroProtCodigo, #filtroProtLote').on('input', function () {
@@ -108,21 +99,6 @@
                 .trim();
         }
 
-        // Nombre de cada familia. Se usa para filtrar la columna CATEGORÍA.
-        var ufn_NombresCategorias = {
-            '100': 'NUEVO',
-            '101': 'BAHIA',
-            '102': 'COSMETICOS',
-            '103': 'ESTADO',
-            '104': 'FLORESTA',
-            '105': 'GALENICOS',
-            '106': 'GENERICOS',
-            '107': 'MAQUILA',
-            '108': 'COMERCIAL OTCX',
-            '109': 'COMERCIAL RX',
-            '110': 'VARIOS'
-        };
-
         /**
          * Filtro personalizado de la tabla principal (LISTA PRODUCTOS).
          * - filtroCodigo       -> columna "CODIGO PRODUCTO" (codigoProducto)
@@ -149,17 +125,6 @@
             if (producto) {
                 var productoFila = String(rowData.productoNombre || '').toLowerCase();
                 if (productoFila.indexOf(producto) === -1) { return false; }
-            }
-
-            // Filtro por CATEGORÍA: actúa sobre la columna "Categoría"
-            // (descCategoria) del servicio, no solo sobre el parámetro del AJAX.
-            var codigoCategoria = ($('#filtroCategoria').val() || '').trim();
-            if (codigoCategoria) {
-                var nombreCategoria = ufn_NormalizarTexto(ufn_NombresCategorias[codigoCategoria] || '');
-                if (nombreCategoria) {
-                    var categoriaFila = ufn_NormalizarTexto(rowData.descCategoria || rowData.categoria || '');
-                    if (categoriaFila.indexOf(nombreCategoria) === -1) { return false; }
-                }
             }
 
             // Filtro por rango de fechas de registro.
@@ -248,10 +213,6 @@
             $('#filtroFechaDesde').val('');
             $('#filtroFechaHasta').val('');
 
-            // La categoría vuelve al valor por defecto (GENÉRICOS = 106) y se
-            // recarga la tabla para que el AJAX use ese código otra vez.
-            $('#filtroCategoria').val('106');
-            CodFamilia = 106;
             ufn_TablaCargarProductos();
         }
 
@@ -961,6 +922,242 @@
         }
 
 
+
+        ///// cargar masivo de pdfs
+
+
+        // =============================================
+        // CONFIGURACIÓN DE COLUMNAS DINÁMICAS
+        // =============================================
+
+        const columnasPDF = [
+            {
+                campo: 'Cod Producto',
+                titulo: 'Codigo',
+                tipo: 'text',
+                placeholder: 'Ingrese observaciones',
+                requerido: false
+            },
+             {
+                campo: 'Producto',
+                titulo: 'PRODUCTO',
+                tipo: 'text',
+                placeholder: 'Ingrese observaciones',
+                requerido: false
+            },
+             {
+                campo: 'LOTE',
+                titulo: 'Lote',
+                tipo: 'text',
+                placeholder: 'Ingrese observaciones',
+                requerido: false
+            },
+            {
+                campo: 'Categoria',
+                titulo: 'CATEGORIA',
+                tipo: 'text',
+                placeholder: 'Ingrese observaciones',
+                requerido: false
+            },
+            {
+                campo: 'PaisDestino',
+                titulo: 'PAÍS DESTINO',
+                tipo: 'text',
+                placeholder: 'Ingrese país destino',
+                requerido: true
+            },
+            {
+                campo: 'Observaciones',
+                titulo: 'OBSERVACIONES',
+                tipo: 'text',
+                placeholder: 'Ingrese observaciones',
+                requerido: false
+            }
+        ];
+
+
+        function ufn_GenerarTablaPDF(archivos) {
+
+            let encabezado = '<th style="min-width:250px">DOCUMENTO PDF</th>';
+
+            // Generar encabezados
+            columnasPDF.forEach(col => {
+                encabezado += `<th style="min-width:180px">${col.titulo}</th>`;
+            });
+
+            $('#theadDocumentosPDF').html(encabezado);
+
+            let filas = '';
+
+            archivos.forEach((archivo, index) => {
+
+                filas += `
+                    <tr data-index="${index}"
+                        data-idarchivo="${archivo.idArchivo}">
+
+                        <td>
+                            <i class="bi bi-file-earmark-pdf text-danger me-1"></i>
+                            ${ufn_EscaparHTML(archivo.nombre)}
+                        </td>
+                `;
+
+                columnasPDF.forEach(col => {
+
+                    filas += `
+                        <td>
+                            <input type="${col.tipo}"
+                                   class="form-control form-control-sm"
+                                   data-campo="${col.campo}"
+                                   placeholder="${ufn_EscaparHTML(col.placeholder)}"
+                                   ${col.requerido ? 'required' : ''} readonly>
+                        </td>
+                    `;
+
+                });
+
+                filas += '</tr>';
+
+            });
+
+            $('#tbodyDocumentosPDF').html(filas);
+
+            $('#lblTotalPDF').text(archivos.length + ' DOCUMENTOS');
+
+            $('#btnGuardarPDF').prop('disabled', archivos.length === 0);
+        }
+
+        function ufn_EscaparHTML(valor) {
+            return String(valor ?? '').replace(/[&<>"']/g, function (c) {
+                return {
+                    '&': '&amp;',
+                    '<': '&lt;',
+                    '>': '&gt;',
+                    '"': '&quot;',
+                    "'": '&#39;'
+                }[c];
+            });
+        }
+
+
+        function ufn_ValidarDocumentosPDF() {
+
+            let valido = true;
+
+            $('#tbodyDocumentosPDF tr[data-index]').each(function () {
+
+                const $fila = $(this);
+
+                columnasPDF.forEach(col => {
+
+                    const $campo = $fila.find(
+                        `[data-campo="${col.campo}"]`
+                    );
+
+                    const valor = ($campo.val() || '').trim();
+
+                    if (col.requerido && valor === '') {
+
+                        $campo.addClass('is-invalid');
+                        valido = false;
+
+                    } else {
+
+                        $campo.removeClass('is-invalid');
+
+                    }
+
+                });
+
+            });
+
+            return valido;
+        }
+
+
+        // Recorre los campos y devuelve true solo si todos están completos.
+        function ufn_ValidarFormularioRuta() {
+            var valido = true;
+
+            ufn_RutaDirectorio.forEach(function (campo) {
+                // Todos los campos obligatorios, incluido el combo de país,
+                // se validan por su valor seleccionado/escrito.
+                var valor = ($(campo.selector).val() || '').toString().trim();
+
+                if (!valor) {
+                    ufn_MarcarCampoInvalido(campo.selector, campo.mensaje);
+                    valido = false;
+                } else {
+                    ufn_LimpiarMarcaCampo(campo.selector);
+                }
+            });
+
+            return valido;
+        }
+
+        var ufn_RutaDirectorio = [
+            { selector: '#txtRutaPDF', mensaje: 'Ingrese Ruta.' }
+        ];
+
+        //  dispara el change sobre el <select> original.
+        $('#txtRutaPDF').on('change', function () {
+            if (($('#txtRutaPDF').val() || '').toString().trim()) {
+                ufn_LimpiarMarcaCampo('#txtRutaPDF');
+            }
+        });
+
+
+        $('#btnBuscarPDF').on('click', function () {
+
+            const ruta = $('#txtRutaPDF').val().trim();
+            // Validar formulario
+            if (!ufn_ValidarFormularioRuta()) {
+                var $primerError = $('#frmProtocolo .is-invalid').first();
+                if ($primerError.length) {
+                    $primerError.trigger('focus');
+                }
+                return;
+            }
+
+            $.ajax({
+                url: '/ControlCalidad/ListarPdf',
+                type: 'POST',
+                dataType: 'json',
+                data: { ruta: ruta },
+
+                success: function (response) {
+
+                    if (!response.success) {
+
+                        $('#mensajeCargaPDF').html(
+                            `<div class="alert alert-danger">
+                                ${ufn_EscaparHTML(response.mensaje)}
+                            </div>`
+                        );
+
+                        return;
+                    }
+
+                    ufn_GenerarTablaPDF(response.archivos);
+                    $('#mensajeCargaPDF').html(
+                        `<div class="alert alert-success">
+                            ${ufn_EscaparHTML(response.mensaje)}
+                        </div>`
+                    );
+                },
+                error: function (xhr) {
+                    console.error(xhr.responseText);
+                    $('#mensajeCargaPDF').html(
+                        `<div class="alert alert-danger">
+                            Error HTTP ${xhr.status}: No se pudieron consultar los PDF.
+                        </div>`
+                    );
+                }
+            });
+
+        });
+
+
+
     </script>
 
 }
@@ -978,12 +1175,17 @@
         </div>
         <!-- Botones de acción -->
         <div class="row mb-2">
-            <div class="col-md-12 mb-6">
+            <div class="col-md-6 mb-6">
                 <button type="button" class="btn btn-primary-type btn-action w-100" data-bs-toggle="modal" data-bs-target="#ModalCrearProtocolos">
                     <i class="bi bi-plus-circle"></i>
                     CARGAR PROTOCOLO GENÉRICOS
                 </button>
-
+            </div>
+            <div class="col-md-6 mb-6">
+                <button type="button" class="btn btn-primary-type btn-action w-100" data-bs-toggle="modal" data-bs-target="#ModalCargaMasivaPDF">
+                    <i class="bi bi-plus-circle"></i>
+                    CARGAR MASIVO PROTOCOLOS
+                </button>
             </div>
         </div>
         <!-- Tabla -->
@@ -992,21 +1194,9 @@
             <div class="filtros-tabla mb-3">
                 <div class="row g-2">
                     <div class="col-12 col-md-6 col-lg-3">
-                        <label class="filter-label" for="filtroCategoria">Categoría</label>
-                        <select class="form-select form-select-sm" id="filtroCategoria">
-                            <!-- Por defecto se carga la categoría GENÉRICOS (106). -->
-                            <option value="100">NUEVO</option>
-                            <option value="101">BAHIA</option>
-                            <option value="102">COSMÉTICOS</option>
-                            <option value="103">ESTADO</option>
-                            <option value="104">FLORESTA</option>
-                            <option value="105">GALÉNICOS</option>
-                            <option value="106" selected>GENÉRICOS</option>
-                            <option value="107">MAQUILA</option>
-                            <option value="108">COMERCIAL OTCX</option>
-                            <option value="109">COMERCIAL RX</option>
-                            <option value="110">VARIOS</option>
-                        </select>
+                        <label class="filter-label" for="categoriaFamilia">Categoría</label>
+                        <input type="text" class="form-control form-control-sm" id="categoriaFamilia"
+                            value='@ViewData["Title"]' readonly />
                     </div>
                     <div class="col-12 col-md-6 col-lg-3">
                         <label class="filter-label" for="filtroCodigo">Cod. Producto</label>

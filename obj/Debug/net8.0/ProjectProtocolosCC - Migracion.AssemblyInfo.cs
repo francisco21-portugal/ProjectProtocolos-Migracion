@@ -14,7 +14,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("ProjectProtocolosCC - Migracion")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+5b85e7a79ef5300e345e13f625ab9f563d60681b")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+bd79aed0984209587a777c2c3fd285db5decc399")]
 [assembly: System.Reflection.AssemblyProductAttribute("ProjectProtocolosCC - Migracion")]
 [assembly: System.Reflection.AssemblyTitleAttribute("ProjectProtocolosCC - Migracion")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

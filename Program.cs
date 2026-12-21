@@ -21,7 +21,7 @@ builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationSc
         option.LoginPath = "/Home/Index";
         //option.ExpireTimeSpan = TimeSpan.(10);// duracion de la sesion 
         option.AccessDeniedPath = "/Home/Index";
-        option.ExpireTimeSpan = TimeSpan.FromHours(1); // Tiempo de vida de la sesión (4 horas) luego pide login nuevo para renovar el token
+        option.ExpireTimeSpan = TimeSpan.FromHours(8); // Tiempo de vida de la sesión (8 horas) luego pide login nuevo para renovar el token
         option.SlidingExpiration = false; // No renueva la cookie automáticamente: al vencer, obliga a logearse de nuevo
     });
 
